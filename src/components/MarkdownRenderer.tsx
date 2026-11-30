@@ -20,7 +20,6 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
-  Maximize2,
   RotateCcw,
   X,
   ZoomIn,
@@ -206,10 +205,9 @@ const MarkdownBody = memo(function MarkdownBody({
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-slate-900/70 px-2.5 py-1 text-[11px] font-medium text-white opacity-75 shadow-sm backdrop-blur-md transition-all duration-200 group-hover/img:scale-105 group-hover/img:bg-sky-600/90 group-hover/img:opacity-100"
+              className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-slate-900/65 text-white opacity-0 shadow-md backdrop-blur-md transition-all duration-200 group-hover/img:translate-y-0 group-hover/img:opacity-100"
             >
-              <Maximize2 className="h-3 w-3" />
-              点击放大
+              <ZoomIn className="h-4 w-4" />
             </span>
           </span>
         );
