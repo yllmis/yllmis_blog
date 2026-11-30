@@ -7,10 +7,20 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
-import { Check, ChevronRight, Copy, X } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { remarkBreaks } from "@/lib/content/remark-breaks";
 import { createHeadingIdFactory } from "@/lib/content/toc";
 
@@ -129,22 +139,51 @@ function SmartBlockquote({ children }: { children?: ReactNode }) {
   return <blockquote>{children}</blockquote>;
 }
 
+const ZOOM_STEPS = [1, 1.5, 2.25, 3] as const;
+
 export function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
   const nextHeadingId = createHeadingIdFactory();
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
+  const [zoomIndex, setZoomIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!lightbox) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightbox(null);
+      } else if (e.key === "+" || e.key === "=") {
+        setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1));
+      } else if (e.key === "-") {
+        setZoomIndex((i) => Math.max(0, i - 1));
+      } else if (e.key === "0") {
+        setZoomIndex(0);
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [lightbox]);
+
+  const openLightbox = (src: string, alt: string) => {
+    setZoomIndex(0);
+    setLightbox({ src, alt });
+  };
+
+  const zoom = ZOOM_STEPS[zoomIndex];
 
   return (
     <div
@@ -168,9 +207,13 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
                 src={safeSrc}
                 alt={safeAlt}
                 loading="lazy"
-                title="点击放大查看"
-                onClick={() => setLightbox({ src: safeSrc, alt: safeAlt })}
-                className="cursor-zoom-in rounded-2xl border border-stone-200/70 shadow-sm transition-all duration-300 hover:scale-[1.01] hover:border-sky-300/80 hover:shadow-md dark:border-stone-800/80 dark:hover:border-sky-400/40"
+                title="点击打开大图预览"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  openLightbox(safeSrc, safeAlt);
+                }}
+                className="cursor-zoom-in rounded-2xl border border-stone-200/70 bg-white/90 shadow-sm transition-all duration-300 hover:scale-[1.01] hover:border-sky-400/80 hover:shadow-[0_10px_28px_rgba(56,189,248,0.16)] dark:border-stone-800/80 dark:bg-slate-900/80 dark:hover:border-sky-400/50"
               />
             );
           },
@@ -197,31 +240,102 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         {content}
       </ReactMarkdown>
 
-      {lightbox && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightbox.alt || "图片预览"}
-          onClick={() => setLightbox(null)}
-          className="not-prose fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-up sm:p-8"
-        >
-          <button
-            type="button"
-            aria-label="关闭图片预览"
+      {/* 通过 Portal 挂载到 document.body，避开文章外层 backdrop-blur-xl 造成的 fixed 定位截断 */}
+      {mounted &&
+        lightbox &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightbox.alt || "图片全屏预览"}
             onClick={() => setLightbox(null)}
-            className="fixed right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
+            className="fixed inset-0 z-[100] flex flex-col bg-slate-950/85 backdrop-blur-xl"
           >
-            <X className="h-5 w-5" />
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={lightbox.src}
-            alt={lightbox.alt}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] max-w-[92vw] cursor-default rounded-2xl border border-white/15 bg-slate-900/40 object-contain shadow-2xl"
-          />
-        </div>
-      )}
+            {/* 顶部悬浮工具栏 */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-6"
+            >
+              <span className="truncate text-xs text-stone-300/90">
+                {lightbox.alt || "图片预览"} · 点击图片可放大，点击背景或按 Esc 关闭
+              </span>
+
+              <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/75 p-1 text-stone-200 shadow-lg backdrop-blur-md">
+                <button
+                  type="button"
+                  aria-label="缩小图片"
+                  disabled={zoomIndex === 0}
+                  onClick={() => setZoomIndex((i) => Math.max(0, i - 1))}
+                  className="rounded-full p-1.5 transition-colors hover:bg-white/15 disabled:opacity-35"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </button>
+                <span className="min-w-[3.2rem] text-center font-mono text-xs tabular-nums">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  aria-label="放大图片"
+                  disabled={zoomIndex === ZOOM_STEPS.length - 1}
+                  onClick={() =>
+                    setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1))
+                  }
+                  className="rounded-full p-1.5 transition-colors hover:bg-white/15 disabled:opacity-35"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="重置缩放"
+                  onClick={() => setZoomIndex(0)}
+                  className="rounded-full p-1.5 transition-colors hover:bg-white/15"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <a
+                  href={lightbox.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="在新标签页打开原图"
+                  title="在新标签页查看原图"
+                  className="rounded-full p-1.5 transition-colors hover:bg-white/15"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <button
+                  type="button"
+                  aria-label="关闭图片预览"
+                  onClick={() => setLightbox(null)}
+                  className="rounded-full bg-white/10 p-1.5 text-white transition-colors hover:bg-rose-500/80"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 可滚动/缩放画布区（使用 m-auto 居中，避免放大超出视口时顶部/左侧被 flex 裁切） */}
+            <div className="thin-scrollbar flex min-h-0 flex-1 overflow-auto p-4 sm:p-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lightbox.src}
+                alt={lightbox.alt}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoomIndex((i) => (i === 0 ? 1 : 0));
+                }}
+                style={{
+                  width: zoom > 1 ? `${zoom * 82}vw` : undefined,
+                  maxWidth: zoom > 1 ? "none" : "92vw",
+                  maxHeight: zoom > 1 ? "none" : "84vh",
+                }}
+                className={`m-auto rounded-2xl border border-white/15 bg-white/95 object-contain p-1.5 shadow-2xl transition-all duration-200 ${
+                  zoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
+                }`}
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
