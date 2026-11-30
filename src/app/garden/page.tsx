@@ -45,28 +45,14 @@ export default async function GardenPage() {
 
   return (
     <div className="relative space-y-8">
-      {/* 与主页一致的柔和星海顶部氛围光 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 overflow-hidden"
-      >
-        <div
-          className="mx-auto h-full max-w-4xl opacity-60 blur-3xl dark:opacity-35"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.08) 55%, transparent 80%)",
-          }}
-        />
-      </div>
-
-      <header className="space-y-3">
+      <header className="animate-fade-up space-y-3">
         {syncedDate && (
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-white/80 px-3 py-1 text-xs text-stone-600 backdrop-blur-md dark:border-sky-400/20 dark:bg-slate-900/60 dark:text-stone-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]" />
             语雀开放花园自动同步 · 最近同步 {syncedDate}
           </div>
         )}
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50 sm:text-4xl">
           知识库
         </h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">

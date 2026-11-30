@@ -32,40 +32,10 @@ export default async function PersonalHomePage() {
   const uniqueTags = new Set(posts.flatMap((p) => p.tags));
 
   const glassCard =
-    "relative overflow-hidden rounded-3xl border border-sky-200/60 bg-white/75 backdrop-blur-xl shadow-[0_8px_30px_rgba(14,165,233,0.06)] transition-all duration-300 dark:border-sky-400/15 dark:bg-slate-900/60 dark:shadow-[0_8px_32px_rgba(2,6,23,0.45)]";
+    "card-shimmer relative overflow-hidden rounded-3xl border border-sky-200/60 bg-white/75 backdrop-blur-xl shadow-[0_8px_30px_rgba(14,165,233,0.06)] transition-all duration-300 dark:border-sky-400/15 dark:bg-slate-900/60 dark:shadow-[0_8px_32px_rgba(2,6,23,0.45)]";
 
   return (
     <div className="relative space-y-14">
-      {/* 风格 A：星海柔光背景氛围层 + 细腻点阵纹理（呼应星空封面与蓝蝶头像） */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="animate-aurora absolute -left-[10%] -top-[12%] h-[520px] w-[520px] rounded-full opacity-70 blur-3xl dark:opacity-45"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(129, 140, 248, 0.12) 48%, transparent 72%)",
-          }}
-        />
-        <div
-          className="animate-aurora absolute -right-[8%] top-[18%] h-[460px] w-[460px] rounded-full opacity-60 blur-3xl dark:opacity-40"
-          style={{
-            animationDelay: "-6s",
-            background:
-              "radial-gradient(circle, rgba(165, 180, 252, 0.24) 0%, rgba(251, 191, 36, 0.1) 52%, transparent 74%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.35] dark:opacity-[0.14]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(56, 189, 248, 0.28) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-      </div>
-
       {/* Bento Grid 个人名片区（错落入场动效） */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-6">
         {/* 主名片卡：星海微光头像 + 坐标 + 状态 + 社交快捷操作 */}

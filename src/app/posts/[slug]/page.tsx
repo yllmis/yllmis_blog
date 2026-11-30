@@ -52,31 +52,17 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
     <>
       <ReadingProgress />
 
-      {/* 与主页呼应的柔和星海顶部氛围光 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 overflow-hidden"
-      >
-        <div
-          className="mx-auto h-full max-w-4xl opacity-60 blur-3xl dark:opacity-35"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.08) 55%, transparent 80%)",
-          }}
-        />
-      </div>
-
       <article className="space-y-8">
         <Link
           href="/posts"
-          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-medium text-stone-600 backdrop-blur-md transition-all hover:border-sky-300/80 hover:text-sky-700 dark:border-stone-800 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-sky-400/40 dark:hover:text-sky-300"
+          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-medium text-stone-600 backdrop-blur-md transition-all hover:-translate-x-0.5 hover:border-sky-300/80 hover:text-sky-700 dark:border-stone-800 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-sky-400/40 dark:hover:text-sky-300"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           返回文章列表
         </Link>
 
         {/* 标题与元信息卡片 */}
-        <header className="relative overflow-hidden rounded-3xl border border-sky-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.05)] backdrop-blur-xl dark:border-sky-400/15 dark:bg-slate-900/60 sm:p-8">
+        <header className="animate-fade-up relative overflow-hidden rounded-3xl border border-sky-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.05)] backdrop-blur-xl dark:border-sky-400/15 dark:bg-slate-900/60 sm:p-8">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400/75 via-indigo-400/60 to-transparent" />
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-500 dark:text-stone-400">

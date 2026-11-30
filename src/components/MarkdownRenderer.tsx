@@ -1,10 +1,16 @@
 "use client";
 
-import { Children, isValidElement, useState, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
-import { Check, ChevronRight, Copy } from "lucide-react";
+import { Check, ChevronRight, Copy, X } from "lucide-react";
 import { remarkBreaks } from "@/lib/content/remark-breaks";
 import { createHeadingIdFactory } from "@/lib/content/toc";
 
@@ -125,6 +131,20 @@ function SmartBlockquote({ children }: { children?: ReactNode }) {
 
 export function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
   const nextHeadingId = createHeadingIdFactory();
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightbox(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightbox]);
 
   return (
     <div
@@ -138,6 +158,22 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
           blockquote: ({ children }) => (
             <SmartBlockquote>{children}</SmartBlockquote>
           ),
+          img: ({ src, alt }) => {
+            const safeSrc = typeof src === "string" ? src : "";
+            const safeAlt = typeof alt === "string" ? alt : "";
+            if (!safeSrc) return null;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={safeSrc}
+                alt={safeAlt}
+                loading="lazy"
+                title="点击放大查看"
+                onClick={() => setLightbox({ src: safeSrc, alt: safeAlt })}
+                className="cursor-zoom-in rounded-2xl border border-stone-200/70 shadow-sm transition-all duration-300 hover:scale-[1.01] hover:border-sky-300/80 hover:shadow-md dark:border-stone-800/80 dark:hover:border-sky-400/40"
+              />
+            );
+          },
           h1: ({ children }) => (
             <h1 id={nextHeadingId(extractNodeText(children))}>{children}</h1>
           ),
@@ -160,6 +196,32 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
       >
         {content}
       </ReactMarkdown>
+
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.alt || "图片预览"}
+          onClick={() => setLightbox(null)}
+          className="not-prose fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-up sm:p-8"
+        >
+          <button
+            type="button"
+            aria-label="关闭图片预览"
+            onClick={() => setLightbox(null)}
+            className="fixed right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={lightbox.src}
+            alt={lightbox.alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-[92vw] cursor-default rounded-2xl border border-white/15 bg-slate-900/40 object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }

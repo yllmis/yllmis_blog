@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookMarked, ChevronDown, ChevronRight, FileText, FolderOpen } from "lucide-react";
+import { computeCenteredScrollTop } from "@/lib/content/toc";
 import type { GardenTocNode } from "@/lib/garden";
 
 interface GardenSidebarProps {
@@ -108,6 +109,8 @@ function TreeNodeItem({
         ) : null}
         <Link
           href={`/garden/${encodeURIComponent(repoSlug)}/${encodeURIComponent(node.slug!)}`}
+          data-active={isActive ? "true" : undefined}
+          title={node.title}
           className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors ${
             isActive
               ? "bg-sky-50 font-medium text-sky-700 dark:bg-sky-950/70 dark:text-sky-300"
@@ -144,6 +147,33 @@ export function GardenSidebar({
   activeSlug,
   variant = "desktop",
 }: GardenSidebarProps) {
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (variant !== "desktop") return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const activeEl = container.querySelector<HTMLElement>(
+      '[data-active="true"]',
+    );
+    if (!activeEl) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const itemRect = activeEl.getBoundingClientRect();
+    const itemTopInScroll =
+      itemRect.top - containerRect.top + container.scrollTop;
+
+    const targetScrollTop = computeCenteredScrollTop({
+      itemTopInScroll,
+      itemHeight: itemRect.height,
+      containerHeight: container.clientHeight,
+      scrollHeight: container.scrollHeight,
+    });
+
+    container.scrollTo({ top: targetScrollTop, behavior: "auto" });
+  }, [activeSlug, variant]);
+
   if (variant === "mobile") {
     return (
       <nav aria-label="知识库目录树" className="text-xs">
@@ -152,7 +182,7 @@ export function GardenSidebar({
             <BookMarked className="h-4 w-4 text-sky-500" />
             <span>{repoName} · 知识库目录</span>
           </summary>
-          <div className="mt-3 max-h-72 overflow-y-auto pr-1">
+          <div className="thin-scrollbar mt-3 max-h-72 overflow-y-auto pr-1.5">
             <TreeNodeList
               repoSlug={repoSlug}
               nodes={toc}
@@ -165,19 +195,25 @@ export function GardenSidebar({
   }
 
   return (
-    <nav
-      aria-label="知识库目录树"
-      className="sticky top-28 max-h-[calc(100vh-8.5rem)] overflow-y-auto text-xs"
-    >
-      <div className="rounded-2xl border border-stone-200/70 bg-white/75 p-3.5 shadow-sm backdrop-blur-xl dark:border-stone-800/70 dark:bg-slate-900/55">
+    <nav aria-label="知识库目录树" className="sticky top-28 text-xs">
+      <div className="flex max-h-[min(24rem,calc(100vh-11rem))] flex-col rounded-2xl border border-stone-200/70 bg-white/75 p-3.5 shadow-sm backdrop-blur-xl dark:border-stone-800/70 dark:bg-slate-900/55">
         <Link
           href="/garden"
-          className="mb-3 flex items-center gap-1.5 border-b border-stone-200/80 pb-2.5 text-[11px] font-semibold text-stone-700 transition-colors hover:text-sky-600 dark:border-stone-800 dark:text-stone-200 dark:hover:text-sky-300"
+          className="mb-3 flex shrink-0 items-center gap-1.5 border-b border-stone-200/80 pb-2.5 text-[11px] font-semibold text-stone-700 transition-colors hover:text-sky-600 dark:border-stone-800 dark:text-stone-200 dark:hover:text-sky-300"
         >
           <BookMarked className="h-3.5 w-3.5 shrink-0 text-sky-500" />
           <span className="truncate">{repoName}</span>
         </Link>
-        <TreeNodeList repoSlug={repoSlug} nodes={toc} activeSlug={activeSlug} />
+        <div
+          ref={scrollContainerRef}
+          className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1.5"
+        >
+          <TreeNodeList
+            repoSlug={repoSlug}
+            nodes={toc}
+            activeSlug={activeSlug}
+          />
+        </div>
       </div>
     </nav>
   );

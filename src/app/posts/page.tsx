@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Tag } from "lucide-react";
+import { ArrowRight, BookOpen, Calendar, Clock, FileText, Tag } from "lucide-react";
 import { getContentStore } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -28,24 +28,31 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+      <header className="animate-fade-up space-y-3">
+        <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-white/80 px-3 py-1 text-xs font-medium text-sky-800 backdrop-blur-md dark:border-sky-400/20 dark:bg-slate-900/60 dark:text-sky-200">
+          <BookOpen className="h-3.5 w-3.5 text-sky-500" />
+          文章专栏 · 共 {allPosts.length} 篇沉淀
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50 sm:text-4xl">
           文章与随笔
         </h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">
-          技术笔记、架构思考与日常随笔，共 {allPosts.length} 篇
+          技术笔记、架构思考与日常随笔，记录每一次探索与复盘
         </p>
-      </div>
+      </header>
 
       {/* Tag 筛选栏 */}
       {sortedTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          style={{ animationDelay: "60ms" }}
+          className="animate-fade-up flex flex-wrap items-center gap-2"
+        >
           <Link
             href="/posts"
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300 ${
               !activeTag
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
+                ? "bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-[0_4px_14px_rgba(14,165,233,0.28)] dark:from-sky-400 dark:to-indigo-400 dark:text-slate-950"
+                : "border border-sky-200/70 bg-white/75 text-stone-600 backdrop-blur-md hover:-translate-y-0.5 hover:border-sky-400/60 hover:text-sky-700 dark:border-sky-400/15 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-sky-400/40 dark:hover:text-sky-200"
             }`}
           >
             全部 ({allPosts.length})
@@ -56,10 +63,10 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
               <Link
                 key={tag}
                 href={`/posts?tag=${encodeURIComponent(tag)}`}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300 ${
                   isActive
-                    ? "bg-amber-600 text-white"
-                    : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
+                    ? "bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-[0_4px_14px_rgba(14,165,233,0.28)] dark:from-sky-400 dark:to-indigo-400 dark:text-slate-950"
+                    : "border border-sky-200/70 bg-white/75 text-stone-600 backdrop-blur-md hover:-translate-y-0.5 hover:border-sky-400/60 hover:text-sky-700 dark:border-sky-400/15 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-sky-400/40 dark:hover:text-sky-200"
                 }`}
               >
                 <Tag className="h-3 w-3" />
@@ -72,24 +79,52 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
       {/* 文章列表 */}
       {filteredPosts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 p-12 text-center text-sm text-stone-500 dark:border-stone-700">
+        <div className="rounded-3xl border border-dashed border-sky-200/80 bg-white/60 p-12 text-center text-sm text-stone-500 backdrop-blur-md dark:border-sky-400/20 dark:bg-slate-900/40">
           {activeTag ? `标签「${activeTag}」下暂无文章` : "暂无文章"}
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredPosts.map((post) => (
+          {filteredPosts.map((post, idx) => (
             <article
               key={post.slug}
-              className="group rounded-2xl border border-stone-200/90 bg-white p-6 transition-all hover:border-stone-300 hover:shadow-sm dark:border-stone-800 dark:bg-stone-900/60 dark:hover:border-stone-700"
+              style={{ animationDelay: `${Math.min(idx * 55 + 90, 360)}ms` }}
+              className="card-shimmer animate-fade-up group relative overflow-hidden rounded-3xl border border-sky-200/60 bg-white/78 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.05)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/70 hover:shadow-[0_14px_36px_rgba(56,189,248,0.14)] dark:border-sky-400/15 dark:bg-slate-900/60 dark:hover:border-sky-400/40"
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                <h2 className="text-xl font-semibold text-stone-900 transition-colors group-hover:text-amber-700 dark:text-stone-100 dark:group-hover:text-amber-400">
-                  <Link href={`/posts/${post.slug}`}>{post.title}</Link>
-                </h2>
-                <time className="shrink-0 text-xs font-medium text-stone-400 dark:text-stone-500">
-                  {post.date}
-                </time>
+              {/* 顶部星海流光细线 */}
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400/80 via-indigo-400/60 to-transparent opacity-65 transition-opacity duration-300 group-hover:opacity-100" />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400 dark:text-stone-500">
+                <div className="flex flex-wrap items-center gap-3">
+                  <time className="inline-flex items-center gap-1 font-mono font-medium text-stone-500 dark:text-stone-400">
+                    <Calendar className="h-3.5 w-3.5 text-sky-500" />
+                    {post.date}
+                  </time>
+                  {post.wordCount !== undefined && (
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <FileText className="h-3 w-3" />
+                      约 {post.wordCount} 字
+                    </span>
+                  )}
+                  {post.readingMinutes && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50/90 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+                      <Clock className="h-3 w-3" />
+                      约 {post.readingMinutes} 分钟
+                    </span>
+                  )}
+                </div>
+
+                <Link
+                  href={`/posts/${post.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-stone-400 transition-colors group-hover:text-sky-600 dark:group-hover:text-sky-300"
+                >
+                  阅读全文
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </Link>
               </div>
+
+              <h2 className="mt-3 text-xl font-semibold tracking-tight text-stone-900 transition-colors group-hover:text-sky-700 dark:text-stone-100 dark:group-hover:text-sky-300">
+                <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+              </h2>
 
               {post.summary && (
                 <p className="mt-2.5 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
@@ -103,9 +138,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
                     <Link
                       key={tag}
                       href={`/posts?tag=${encodeURIComponent(tag)}`}
-                      className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2.5 py-0.5 text-xs text-stone-600 transition-colors hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-sky-200/60 bg-sky-50/65 px-2.5 py-0.5 text-xs text-slate-600 transition-colors hover:border-sky-400/60 hover:bg-sky-100/80 hover:text-sky-800 dark:border-sky-400/15 dark:bg-sky-950/40 dark:text-stone-300 dark:hover:border-sky-400/40 dark:hover:text-sky-200"
                     >
-                      <Tag className="h-3 w-3" />
+                      <Tag className="h-3 w-3 text-sky-500/80" />
                       {tag}
                     </Link>
                   ))}

@@ -58,7 +58,7 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
             return (
               <div
                 key={repo.slug}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sky-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_12px_32px_rgba(56,189,248,0.14)] dark:border-sky-400/15 dark:bg-slate-900/60 dark:hover:border-sky-400/40"
+                className="card-shimmer animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sky-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_12px_32px_rgba(56,189,248,0.14)] dark:border-sky-400/15 dark:bg-slate-900/60 dark:hover:border-sky-400/40"
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400/80 via-indigo-400/60 to-transparent" />
                 <div>
@@ -122,13 +122,15 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
             没有找到匹配的笔记
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {filteredEntries.map((item) => (
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            {filteredEntries.map((item, idx) => (
               <Link
                 key={`${item.repoSlug}/${item.slug}`}
                 href={`/garden/${encodeURIComponent(item.repoSlug)}/${encodeURIComponent(item.slug)}`}
-                className="group flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white/75 p-4 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-sky-300/80 hover:shadow-sm dark:border-stone-800/80 dark:bg-slate-900/55 dark:hover:border-sky-400/40"
+                style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }}
+                className="card-shimmer animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-sky-200/60 bg-white/75 p-4 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_10px_28px_rgba(56,189,248,0.12)] dark:border-sky-400/15 dark:bg-slate-900/55 dark:hover:border-sky-400/40"
               >
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/70 via-indigo-400/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[11px] text-stone-400">
                     <span className="inline-flex items-center gap-1 truncate font-medium text-sky-600/90 dark:text-sky-300/90">

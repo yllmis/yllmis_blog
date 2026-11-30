@@ -52,31 +52,17 @@ export default async function DiaryDetailPage({ params }: DiaryDetailPageProps) 
     <>
       <ReadingProgress />
 
-      {/* 柔和暖金+星海顶部氛围光 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 overflow-hidden"
-      >
-        <div
-          className="mx-auto h-full max-w-4xl opacity-60 blur-3xl dark:opacity-35"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.16), rgba(56, 189, 248, 0.1) 55%, transparent 80%)",
-          }}
-        />
-      </div>
-
       <article className="space-y-8">
         <Link
           href="/diary"
-          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-medium text-stone-600 backdrop-blur-md transition-all hover:border-amber-300/80 hover:text-amber-700 dark:border-stone-800 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
+          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-medium text-stone-600 backdrop-blur-md transition-all hover:-translate-x-0.5 hover:border-amber-300/80 hover:text-amber-700 dark:border-stone-800 dark:bg-slate-900/60 dark:text-stone-300 dark:hover:border-amber-400/40 dark:hover:text-amber-300"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           返回日记时间轴
         </Link>
 
         {/* 日记标题与心情卡片 */}
-        <header className="relative overflow-hidden rounded-3xl border border-amber-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(251,191,36,0.06)] backdrop-blur-xl dark:border-amber-400/15 dark:bg-slate-900/60 sm:p-8">
+        <header className="animate-fade-up relative overflow-hidden rounded-3xl border border-amber-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(251,191,36,0.06)] backdrop-blur-xl dark:border-amber-400/15 dark:bg-slate-900/60 sm:p-8">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-amber-400/80 via-sky-400/55 to-transparent" />
 
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs text-stone-500 dark:text-stone-400">

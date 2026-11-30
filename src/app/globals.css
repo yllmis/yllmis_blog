@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply bg-stone-50 text-stone-900 antialiased transition-colors duration-200 dark:bg-stone-950 dark:text-stone-100;
+    @apply bg-stone-50 text-stone-900 antialiased selection:bg-sky-500/20 selection:text-sky-900 transition-colors duration-300 dark:bg-[#060c1a] dark:text-stone-100 dark:selection:bg-sky-400/25 dark:selection:text-sky-100;
   }
 }
 
@@ -89,6 +89,25 @@
   }
 }
 
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
 .animate-avatar-breathe {
   animation: avatar-breathe 4.8s ease-in-out infinite;
 }
@@ -114,7 +133,34 @@
 }
 
 .animate-fade-up {
-  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+/* 卡片悬停流光掠影效果 */
+.card-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.card-shimmer::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(125, 211, 252, 0.12) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-shimmer:hover::after {
+  transform: translateX(120%);
 }
 
 /* 同会话已播放过入场共鸣时，首帧直接隐藏初始帷幕，避免返回封面闪黑屏 */
@@ -161,8 +207,12 @@ html[data-wuwa-seen="1"] .wuwa-initial-gate {
   .animate-orbit-reverse,
   .animate-aurora,
   .animate-cursor-blink,
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-float-slow {
     animation: none;
+  }
+  .card-shimmer::after {
+    display: none;
   }
 }
 
