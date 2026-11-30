@@ -1,6 +1,6 @@
 ---
 title: Agent
-date: '2026-10-25'
+date: '2026-11-30'
 summary: >-
   了解Agent什么是 Agent?Workflow 是 LLM 和工具被预定义代码路径编排的系统Agent 是 LLM
   动态指挥自己的过程和工具使用、保持对”如何完成任务”的控制权的系统
@@ -338,6 +338,50 @@ agent loop中包含以下几个相互关联的阶段：
 3. **性能量化**：以实际性能指标为依据，持续迭代优化工作流实现方案。
 
 # Harness
+# plugin
+[https://x.com/shao__meng/article/2085547204555702614](https://x.com/shao__meng/article/2085547204555702614)
+
+设计目录
+
+_my-plugin/_
+
+_├── plugin.json              # 插件清单（必需）_
+
+_├── mcp.json                 # 外部工具服务配置（可选）_
+
+_├── servers/                 # 本地脚本或代理服务（可选）_
+
+_└── skills/                  # 技能目录（直接子目录中含 SKILL.md 即被识别）_
+
+_    └── <skill-name>/_
+
+_        └── SKILL.md         # 模型执行工作流的说明文件_
+
+三个关键约束：
+
+1. 固定位置发现：skills/ 和 mcp.json 的位置不可配置，plugin.json 不能覆盖它们，也不能内联组件配置。这消除了"发现间接层"——每个客户端不需要实现一套配置解析逻辑去猜组件在哪。
+2. 路径收容（containment）：包内任何文件解析后（包括符号链接、junction 等）必须落在插件根目录内。以 ../ 逃逸根目录的路径会被拒绝。这是规范中安全相关最强的一条。
+3. v1 只有两种组件：Skills 和 MCP 服务器。规范明确说明 commands、hooks、agents、rules、LSP 等组件类型"太客户端特有，尚未形成稳定的可移植契约"，因此被排除在 v1 之外。
+
+**各内容**
+
+1. plugin.json
++ 采用封闭 schema：只允许 $ schema、name、version、description、author、homepage、repository、license、keywords、extensions 这十个顶层字段。
+    1. 必填的只有 $ schema（指向规范版本的规范 schema URL）和 name。
+    2. 命名约束：1–64 字符，仅小写字母、数字、连字符和点，首尾必须是字母数字，不允许连续 -- 或 ..。
++ 错误处理分级很讲究：未知顶层字段是非致命的（报告并忽略，继续加载），其他 schema 违规是致命的（拒绝整个插件）。封闭 schema 的好处是支持拼写检查和 IDE 自动补全，同时未知字段不致命保证了向前兼容。
++ 客户端加载插件时不得联网拉取 schema——$schema 只是用来选择本地已支持的验证规则的标识符。这一条避免了加载时的网络依赖和供应链风险。
+
+```json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "my-plugin"
+}
+```
+
+2. 外部工具 
++ **定义 Skills（**`**skills/<name>/SKILL.md**`**）**：在 `skills/` 的直接子目录下放置 `SKILL.md`，包含 `name` 和 `description` 等 frontmatter 信息，说明模型何时调用、按什么步骤执行任务。客户端通常只扫描 `skills/` 的直接子目录，且单个 Skill 异常时一般会隔离跳过。
++ **接入 MCP（**`**mcp.json**`**）**：若插件需要调用数据库、API 或本地服务，可在 `mcp.json` 中声明 MCP server，并利用运行时路径变量（如指向插件根目录与持久数据目录的路径）引用脚本、缓存或依赖。 [[1](https://x.com/shao__meng/article/2085547204555702614), [2](https://github.com/volcengine/OpenViking/blob/main/docs/zh/agent-integrations/15-agent-plugins.md)]
 
 # RAG
 ## 基础设计
