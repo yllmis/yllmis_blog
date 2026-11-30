@@ -3,12 +3,16 @@
 import {
   Children,
   isValidElement,
+  memo,
+  useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import {
@@ -16,6 +20,7 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
+  Maximize2,
   RotateCcw,
   X,
   ZoomIn,
@@ -108,6 +113,8 @@ function CodeBlock({ children }: { children?: ReactNode }) {
 }
 
 function SmartBlockquote({ children }: { children?: ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+
   const meaningful = Children.toArray(children).filter(
     (child) => !(typeof child === "string" && child.trim() === ""),
   );
@@ -120,14 +127,18 @@ function SmartBlockquote({ children }: { children?: ReactNode }) {
     const bodyChildren = meaningful.slice(1);
 
     return (
-      <details className="not-prose group my-5 overflow-hidden rounded-2xl border border-sky-200/75 bg-sky-50/45 backdrop-blur-sm transition-colors open:border-sky-300/90 dark:border-sky-400/20 dark:bg-sky-950/25 dark:open:border-sky-400/40">
+      <details
+        open={isOpen}
+        onToggle={(e) => setIsOpen(e.currentTarget.open)}
+        className="not-prose group my-5 overflow-hidden rounded-2xl border border-sky-200/75 bg-sky-50/45 backdrop-blur-sm transition-colors open:border-sky-300/90 dark:border-sky-400/20 dark:bg-sky-950/25 dark:open:border-sky-400/40"
+      >
         <summary className="flex cursor-pointer list-none items-start gap-2.5 px-4 py-3.5 text-sm font-medium leading-relaxed text-stone-800 transition-colors hover:bg-sky-100/50 dark:text-stone-100 dark:hover:bg-sky-900/30">
           <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-sky-500 transition-transform duration-200 group-open:rotate-90" />
           <span>{title}</span>
         </summary>
         {bodyChildren.length > 0 && (
           <div className="border-t border-sky-200/60 px-5 py-4 dark:border-sky-400/15">
-            <div className="prose prose-stone prose-sm max-w-none dark:prose-invert prose-p:my-2.5 prose-p:leading-[1.85] prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-img:my-3 prose-img:rounded-xl prose-li:my-1 prose-code:rounded-md prose-code:bg-stone-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800/90 dark:prose-code:text-sky-200">
+            <div className="prose prose-stone prose-sm max-w-none dark:prose-invert prose-p:my-2.5 prose-p:leading-[1.85] prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-img:my-0 prose-img:rounded-xl prose-li:my-1 prose-code:rounded-md prose-code:bg-stone-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800/90 dark:prose-code:text-sky-200">
               {bodyChildren}
             </div>
           </div>
@@ -139,19 +150,139 @@ function SmartBlockquote({ children }: { children?: ReactNode }) {
   return <blockquote>{children}</blockquote>;
 }
 
+interface MarkdownBodyProps {
+  content: string;
+  onOpenLightbox: (src: string, alt: string) => void;
+}
+
+/**
+ * 独立 memo 化的 Markdown 渲染树：
+ * 打开/缩放/关闭灯箱时不会触发 ReactMarkdown 重新渲染，折叠卡片 [<details>] 状态也不会被重置。
+ */
+const MarkdownBody = memo(function MarkdownBody({
+  content,
+  onOpenLightbox,
+}: MarkdownBodyProps) {
+  const components = useMemo<Components>(() => {
+    const nextHeadingId = createHeadingIdFactory();
+
+    return {
+      pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+      blockquote: ({ children }) => <SmartBlockquote>{children}</SmartBlockquote>,
+      img: ({ src, alt }) => {
+        const safeSrc = typeof src === "string" ? src.trim() : "";
+        const safeAlt = typeof alt === "string" ? alt : "";
+        // 过滤空地址或语雀历史遗留的本地盘符失效路径（如 D:/Learn/...）
+        if (!safeSrc || /^[a-zA-Z]:[\\/]/.test(safeSrc)) return null;
+
+        return (
+          <span
+            role="button"
+            tabIndex={0}
+            data-lightbox-src={safeSrc}
+            data-lightbox-alt={safeAlt}
+            aria-label={safeAlt ? `点击放大查看：${safeAlt}` : "点击放大查看图片"}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenLightbox(safeSrc, safeAlt);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenLightbox(safeSrc, safeAlt);
+              }
+            }}
+            className="group/img relative my-3 inline-block max-w-full cursor-zoom-in overflow-hidden rounded-2xl border border-stone-200/80 bg-white/95 shadow-sm transition-all duration-300 hover:border-sky-400/80 hover:shadow-[0_12px_32px_rgba(56,189,248,0.18)] dark:border-stone-800/80 dark:bg-slate-900/85 dark:hover:border-sky-400/50"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={safeSrc}
+              alt={safeAlt}
+              loading="lazy"
+              data-lightbox-src={safeSrc}
+              data-lightbox-alt={safeAlt}
+              className=" !my-0 block max-w-full rounded-2xl transition-transform duration-300 group-hover/img:scale-[1.012]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-slate-900/70 px-2.5 py-1 text-[11px] font-medium text-white opacity-75 shadow-sm backdrop-blur-md transition-all duration-200 group-hover/img:scale-105 group-hover/img:bg-sky-600/90 group-hover/img:opacity-100"
+            >
+              <Maximize2 className="h-3 w-3" />
+              点击放大
+            </span>
+          </span>
+        );
+      },
+      h1: ({ children }) => (
+        <h1 id={nextHeadingId(extractNodeText(children))}>{children}</h1>
+      ),
+      h2: ({ children }) => (
+        <h2 id={nextHeadingId(extractNodeText(children))}>{children}</h2>
+      ),
+      h3: ({ children }) => (
+        <h3 id={nextHeadingId(extractNodeText(children))}>{children}</h3>
+      ),
+      h4: ({ children }) => (
+        <h4 id={nextHeadingId(extractNodeText(children))}>{children}</h4>
+      ),
+      h5: ({ children }) => (
+        <h5 id={nextHeadingId(extractNodeText(children))}>{children}</h5>
+      ),
+      h6: ({ children }) => (
+        <h6 id={nextHeadingId(extractNodeText(children))}>{children}</h6>
+      ),
+    };
+  }, [onOpenLightbox]);
+
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm, remarkBreaks]}
+      rehypePlugins={[rehypeHighlight]}
+      components={components}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+});
+
 const ZOOM_STEPS = [1, 1.5, 2.25, 3] as const;
 
 export function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
-  const nextHeadingId = createHeadingIdFactory();
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
+  const openLightbox = useCallback((src: string, alt: string) => {
+    if (!src) return;
+    setZoomIndex(0);
+    setLightbox({ src, alt });
   }, []);
+
+  // 原生 DOM 捕获兜底：确保任何嵌套层级的图片点击都能稳定触发灯箱
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleNativeClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const trigger = target.closest<HTMLElement>("[data-lightbox-src]");
+      if (!trigger) return;
+
+      const src = trigger.getAttribute("data-lightbox-src") ?? "";
+      const alt = trigger.getAttribute("data-lightbox-alt") ?? "";
+      if (src) {
+        e.preventDefault();
+        openLightbox(src, alt);
+      }
+    };
+
+    el.addEventListener("click", handleNativeClick);
+    return () => el.removeEventListener("click", handleNativeClick);
+  }, [openLightbox]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -178,89 +309,36 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
     };
   }, [lightbox]);
 
-  const openLightbox = (src: string, alt: string) => {
-    setZoomIndex(0);
-    setLightbox({ src, alt });
-  };
-
   const zoom = ZOOM_STEPS[zoomIndex];
 
   return (
     <div
+      ref={containerRef}
       className={`prose prose-stone max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-10 prose-h2:mb-4 prose-h2:border-b prose-h2:border-stone-200/80 prose-h2:pb-2.5 prose-h2:text-xl dark:prose-h2:border-stone-800/80 prose-h3:mt-7 prose-h3:mb-3 prose-h3:text-lg prose-p:my-4 prose-p:leading-[1.9] prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-a:text-sky-700 prose-a:underline prose-a:decoration-sky-400/50 prose-a:underline-offset-4 hover:prose-a:decoration-sky-500 dark:prose-a:text-sky-300 prose-blockquote:rounded-r-xl prose-blockquote:border-l-2 prose-blockquote:border-sky-400/70 prose-blockquote:bg-sky-50/50 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:not-italic dark:prose-blockquote:bg-sky-950/30 prose-strong:font-semibold prose-strong:text-stone-900 dark:prose-strong:text-stone-100 prose-code:rounded-md prose-code:bg-stone-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.86em] prose-code:font-medium prose-code:text-stone-800 prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800/90 dark:prose-code:text-sky-200 prose-img:rounded-2xl prose-img:shadow-sm prose-hr:border-stone-200/80 dark:prose-hr:border-stone-800/80 prose-li:leading-[1.85] prose-li:text-stone-700 dark:prose-li:text-stone-300 ${className}`}
     >
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkBreaks]}
-        rehypePlugins={[rehypeHighlight]}
-        components={{
-          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-          blockquote: ({ children }) => (
-            <SmartBlockquote>{children}</SmartBlockquote>
-          ),
-          img: ({ src, alt }) => {
-            const safeSrc = typeof src === "string" ? src : "";
-            const safeAlt = typeof alt === "string" ? alt : "";
-            if (!safeSrc) return null;
-            return (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={safeSrc}
-                alt={safeAlt}
-                loading="lazy"
-                title="点击打开大图预览"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  openLightbox(safeSrc, safeAlt);
-                }}
-                className="cursor-zoom-in rounded-2xl border border-stone-200/70 bg-white/90 shadow-sm transition-all duration-300 hover:scale-[1.01] hover:border-sky-400/80 hover:shadow-[0_10px_28px_rgba(56,189,248,0.16)] dark:border-stone-800/80 dark:bg-slate-900/80 dark:hover:border-sky-400/50"
-              />
-            );
-          },
-          h1: ({ children }) => (
-            <h1 id={nextHeadingId(extractNodeText(children))}>{children}</h1>
-          ),
-          h2: ({ children }) => (
-            <h2 id={nextHeadingId(extractNodeText(children))}>{children}</h2>
-          ),
-          h3: ({ children }) => (
-            <h3 id={nextHeadingId(extractNodeText(children))}>{children}</h3>
-          ),
-          h4: ({ children }) => (
-            <h4 id={nextHeadingId(extractNodeText(children))}>{children}</h4>
-          ),
-          h5: ({ children }) => (
-            <h5 id={nextHeadingId(extractNodeText(children))}>{children}</h5>
-          ),
-          h6: ({ children }) => (
-            <h6 id={nextHeadingId(extractNodeText(children))}>{children}</h6>
-          ),
-        }}
-      >
-        {content}
-      </ReactMarkdown>
+      <MarkdownBody content={content} onOpenLightbox={openLightbox} />
 
-      {/* 通过 Portal 挂载到 document.body，避开文章外层 backdrop-blur-xl 造成的 fixed 定位截断 */}
-      {mounted &&
-        lightbox &&
+      {/* 通过 Portal 挂载到 document.body，避开外层 backdrop-blur-xl 造成的 fixed 定位截断 */}
+      {lightbox &&
+        typeof document !== "undefined" &&
         createPortal(
           <div
             role="dialog"
             aria-modal="true"
             aria-label={lightbox.alt || "图片全屏预览"}
             onClick={() => setLightbox(null)}
-            className="fixed inset-0 z-[100] flex flex-col bg-slate-950/85 backdrop-blur-xl"
+            className="fixed inset-0 z-[100] flex flex-col bg-slate-950/88 backdrop-blur-xl"
           >
             {/* 顶部悬浮工具栏 */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-6"
+              className="flex shrink-0 items-center justify-between border-b border-white/10 bg-slate-950/50 px-4 py-3 sm:px-6"
             >
               <span className="truncate text-xs text-stone-300/90">
-                {lightbox.alt || "图片预览"} · 点击图片可放大，点击背景或按 Esc 关闭
+                {lightbox.alt || "高清大图预览"} · 点击图片可继续放大，点击背景或按 Esc 关闭
               </span>
 
-              <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/75 p-1 text-stone-200 shadow-lg backdrop-blur-md">
+              <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/80 p-1 text-stone-200 shadow-lg backdrop-blur-md">
                 <button
                   type="button"
                   aria-label="缩小图片"
@@ -313,7 +391,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
               </div>
             </div>
 
-            {/* 可滚动/缩放画布区（使用 m-auto 居中，避免放大超出视口时顶部/左侧被 flex 裁切） */}
+            {/* 可滚动/缩放画布区（m-auto 居中且放大后可完整滚动到左上角） */}
             <div className="thin-scrollbar flex min-h-0 flex-1 overflow-auto p-4 sm:p-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -324,11 +402,12 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
                   setZoomIndex((i) => (i === 0 ? 1 : 0));
                 }}
                 style={{
-                  width: zoom > 1 ? `${zoom * 82}vw` : undefined,
+                  width: zoom > 1 ? `${zoom * 82}vw` : "auto",
+                  minWidth: zoom === 1 ? "min(74vw, 960px)" : undefined,
                   maxWidth: zoom > 1 ? "none" : "92vw",
                   maxHeight: zoom > 1 ? "none" : "84vh",
                 }}
-                className={`m-auto rounded-2xl border border-white/15 bg-white/95 object-contain p-1.5 shadow-2xl transition-all duration-200 ${
+                className={`m-auto rounded-2xl border border-white/15 bg-white/95 object-contain p-2 shadow-2xl transition-all duration-200 ${
                   zoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
                 }`}
               />
