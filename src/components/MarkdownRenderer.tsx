@@ -162,9 +162,10 @@ const MarkdownBody = memo(function MarkdownBody({
   content,
   onOpenLightbox,
 }: MarkdownBodyProps) {
-  const components = useMemo<Components>(() => {
-    const nextHeadingId = createHeadingIdFactory();
+  const nextHeadingIdRef = useRef(createHeadingIdFactory());
+  nextHeadingIdRef.current = createHeadingIdFactory();
 
+  const components = useMemo<Components>(() => {
     return {
       pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
       blockquote: ({ children }) => <SmartBlockquote>{children}</SmartBlockquote>,
@@ -213,22 +214,22 @@ const MarkdownBody = memo(function MarkdownBody({
         );
       },
       h1: ({ children }) => (
-        <h1 id={nextHeadingId(extractNodeText(children))}>{children}</h1>
+        <h1 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h1>
       ),
       h2: ({ children }) => (
-        <h2 id={nextHeadingId(extractNodeText(children))}>{children}</h2>
+        <h2 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h2>
       ),
       h3: ({ children }) => (
-        <h3 id={nextHeadingId(extractNodeText(children))}>{children}</h3>
+        <h3 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h3>
       ),
       h4: ({ children }) => (
-        <h4 id={nextHeadingId(extractNodeText(children))}>{children}</h4>
+        <h4 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h4>
       ),
       h5: ({ children }) => (
-        <h5 id={nextHeadingId(extractNodeText(children))}>{children}</h5>
+        <h5 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h5>
       ),
       h6: ({ children }) => (
-        <h6 id={nextHeadingId(extractNodeText(children))}>{children}</h6>
+        <h6 id={nextHeadingIdRef.current(extractNodeText(children))}>{children}</h6>
       ),
     };
   }, [onOpenLightbox]);
@@ -312,7 +313,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
   return (
     <div
       ref={containerRef}
-      className={`prose prose-stone max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-10 prose-h2:mb-4 prose-h2:border-b prose-h2:border-stone-200/80 prose-h2:pb-2.5 prose-h2:text-xl dark:prose-h2:border-stone-800/80 prose-h3:mt-7 prose-h3:mb-3 prose-h3:text-lg prose-p:my-4 prose-p:leading-[1.9] prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-a:text-sky-700 prose-a:underline prose-a:decoration-sky-400/50 prose-a:underline-offset-4 hover:prose-a:decoration-sky-500 dark:prose-a:text-sky-300 prose-blockquote:rounded-r-xl prose-blockquote:border-l-2 prose-blockquote:border-sky-400/70 prose-blockquote:bg-sky-50/50 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:not-italic dark:prose-blockquote:bg-sky-950/30 prose-strong:font-semibold prose-strong:text-stone-900 dark:prose-strong:text-stone-100 prose-code:rounded-md prose-code:bg-stone-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.86em] prose-code:font-medium prose-code:text-stone-800 prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800/90 dark:prose-code:text-sky-200 prose-img:rounded-2xl prose-img:shadow-sm prose-hr:border-stone-200/80 dark:prose-hr:border-stone-800/80 prose-li:leading-[1.85] prose-li:text-stone-700 dark:prose-li:text-stone-300 ${className}`}
+      className={`prose prose-stone max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-headings:mt-2 prose-headings:mb-1.5 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:text-xl prose-h3:text-lg prose-p:my-1.5 prose-p:leading-[1.9] prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-a:text-sky-700 prose-a:underline prose-a:decoration-sky-400/50 prose-a:underline-offset-4 hover:prose-a:decoration-sky-500 dark:prose-a:text-sky-300 prose-blockquote:rounded-r-xl prose-blockquote:border-l-2 prose-blockquote:border-sky-400/70 prose-blockquote:bg-sky-50/50 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:not-italic dark:prose-blockquote:bg-sky-950/30 prose-strong:font-semibold prose-strong:text-stone-900 dark:prose-strong:text-stone-100 prose-code:rounded-md prose-code:bg-stone-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.86em] prose-code:font-medium prose-code:text-stone-800 prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-slate-800/90 dark:prose-code:text-sky-200 prose-img:rounded-2xl prose-img:shadow-sm prose-hr:border-stone-200/80 dark:prose-hr:border-stone-800/80 prose-li:leading-[1.85] prose-li:text-stone-700 dark:prose-li:text-stone-300 ${className}`}
     >
       <MarkdownBody content={content} onOpenLightbox={openLightbox} />
 
