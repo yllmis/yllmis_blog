@@ -1,6 +1,6 @@
 ---
 title: Agent
-date: '2026-11-30'
+date: '2026-12-02'
 summary: >-
   了解Agent什么是 Agent?Workflow 是 LLM 和工具被预定义代码路径编排的系统Agent 是 LLM
   动态指挥自己的过程和工具使用、保持对”如何完成任务”的控制权的系统
@@ -277,6 +277,14 @@ agent loop中包含以下几个相互关联的阶段：
 + 工具调用前，判断当前执行的工具是不是有害的（比如要delete和drop数据）
 
 :::
+
+**ReAct**
+
+代码驱动循环，隐式的思考变成显式的步骤
+
+**Plan-and-Execute**
+
+先规划再执行。遇到9
 
 ### [Workflow: Evaluator-optimizer](https://www.anthropic.com/engineering/building-effective-agents)
 **LLM-as-a-judge：**利用更强大的模型进行评估、打分或对比其他模型输出结果的评估方法。

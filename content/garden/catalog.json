@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-01T08:17:58.656Z",
+  "syncedAt": "2026-12-02T09:53:54.801Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-11-30",
+      "updatedAt": "2026-12-02",
       "docCount": 29,
       "toc": [
         {
@@ -341,8 +341,8 @@
         "vkclax70izcx08gz": {
           "slug": "vkclax70izcx08gz",
           "title": "Agent",
-          "date": "2026-11-30",
-          "updatedAtRaw": "2026-11-30T09:36:15.000Z",
+          "date": "2026-12-02",
+          "updatedAtRaw": "2026-12-02T08:07:55.000Z",
           "summary": "了解Agent什么是 Agent?Workflow 是 LLM 和工具被预定义代码路径编排的系统Agent 是 LLM 动态指挥自己的过程和工具使用、保持对”如何完成任务”的控制权的系统",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/vkclax70izcx08gz"
         },
