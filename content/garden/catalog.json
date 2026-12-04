@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-03T14:15:53.264Z",
+  "syncedAt": "2026-12-04T09:26:35.033Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-04",
       "docCount": 29,
       "toc": [
         {
@@ -301,8 +301,8 @@
         "ugfhkss9b4ogg8mr": {
           "slug": "ugfhkss9b4ogg8mr",
           "title": "分布式架构",
-          "date": "2026-12-03",
-          "updatedAtRaw": "2026-12-03T09:59:18.000Z",
+          "date": "2026-12-04",
+          "updatedAtRaw": "2026-12-04T09:22:21.000Z",
           "summary": "微服务1. 系统架构的演变单体架构 -&gt; 分成设计 -&gt; 分布式 -&gt; 集群 -&gt; 微服务单体整个程序进行拆分成多个服务，按服务特点拆分成几个微小的2. 核心要素2.1. 拆分原则模块维度：根据系统一类功能聚集在一起的模块",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/ugfhkss9b4ogg8mr"
         },
