@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-06T23:47:50.785Z",
+  "syncedAt": "2026-12-07T05:31:02.016Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-07",
       "docCount": 29,
       "toc": [
         {
@@ -269,8 +269,8 @@
         "ho6mzk4d4qx3cn6w": {
           "slug": "ho6mzk4d4qx3cn6w",
           "title": "如何利用ai学习",
-          "date": "2026-11-21",
-          "updatedAtRaw": "2026-11-21T15:18:15.000Z",
+          "date": "2026-12-07",
+          "updatedAtRaw": "2026-12-07T02:12:23.000Z",
           "summary": "ai coding 实践需知Claude Code实践经验个人使用经验&amp;外网的经验分享总结。参考文档：https://code.claude.com/docs/en/best-practices",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/ho6mzk4d4qx3cn6w"
         },

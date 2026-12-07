@@ -1,6 +1,6 @@
 ---
 title: 如何利用ai学习
-date: '2026-11-21'
+date: '2026-12-07'
 summary: >-
   ai coding 实践需知Claude
   Code实践经验个人使用经验&amp;外网的经验分享总结。参考文档：https://code.claude.com/docs/en/best-practices
@@ -15,6 +15,8 @@ yuqueUrl: 'https://www.yuque.com/yllmis/uw8ppk/ho6mzk4d4qx3cn6w'
 > [https://code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices)
 >
 > [GitHub - shanraisshan/claude-code-best-practice: practice made claude perfect · GitHub](https://github.com/shanraisshan/claude-code-best-practice)
+>
+> ![](/images/yuque/3217d5568a8d3855.jpg)
 >
 > #### 2. using-superpowers
 >
@@ -103,7 +105,7 @@ yuqueUrl: 'https://www.yuque.com/yllmis/uw8ppk/ho6mzk4d4qx3cn6w'
 >
 > Skill 比 command 更重一些：它可以带 ‎scripts/、‎references/、‎examples/。
 >
-> 推荐使用[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)**命令创建skills (anthropic官方skills)**
+> 推荐使用[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)** 命令创建skills  (anthropic官方skills)**
 >
 > 适合用来封装这种东西：
 >
