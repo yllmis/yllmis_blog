@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-08T06:02:18.737Z",
+  "syncedAt": "2026-12-08T22:53:04.073Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-07",
+      "updatedAt": "2026-12-08",
       "docCount": 29,
       "toc": [
         {
@@ -357,8 +357,8 @@
         "ibo2skf4aw04sfsh": {
           "slug": "ibo2skf4aw04sfsh",
           "title": "中间件",
-          "date": "2026-10-01",
-          "updatedAtRaw": "2026-10-01T04:03:45.000Z",
+          "date": "2026-12-08",
+          "updatedAtRaw": "2026-12-08T14:55:19.000Z",
           "summary": "分布式键值存储系统etcd认证与鉴权JWThttps://zhuanlan.zhihu.com/p/1932939645169164990一种后台不做存储的前端身份验证的工具分为三部分 Header Claims Signature创建JWT用户登录后，服务器颁发一个 JWT，客",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/ibo2skf4aw04sfsh"
         },

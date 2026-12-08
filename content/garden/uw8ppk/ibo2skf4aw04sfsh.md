@@ -1,6 +1,6 @@
 ---
 title: 中间件
-date: '2026-10-01'
+date: '2026-12-08'
 summary: >-
   分布式键值存储系统etcd认证与鉴权JWThttps://zhuanlan.zhihu.com/p/1932939645169164990一种后台不做存储的前端身份验证的工具分为三部分
   Header Claims Signature创建JWT用户登录后，服务器颁发一个 JWT，客
@@ -154,6 +154,31 @@ session，简而言之就是在服务器上保存用户操作的历史信息。*
 ---
 
 ## Kafka 核心知识点
+
+> [!COLLAPSE] 总结知识点
+>
+> - **Broker**：运行 Kafka 的单个服务器节点（比如 `:9092`），多台 Broker 组成一个 **Cluster（集群）**。
+> - **Topic（主题）**：消息的逻辑分类，类似数据库里的“表”（比如你的 `msgChatTransfer`、`msgReadTransfer`）。
+> - **Partition（分区）**：Topic 在物理上拆成的多个有序队列，分布在不同 Broker 上。
+> - **两条铁律**：
+>
+> - **单分区内严格有序（先发先到），跨分区不保证顺序**；
+> - 生产端通过 **消息 Key + 分区器（Balancer）** 决定进哪个分区（比如按 `ConversationId` 哈希，保证同一会话全进同一分区）。
+>
+> - **Replica（副本：Leader / Follower / ISR）**：
+>
+> - 每个分区可以配多个副本存在不同 Broker 上防宕机。
+> - **Leader** 负责所有读写请求，**Follower** 只管从 Leader 同步数据；和 Leader 保持同步的副本集合叫 **ISR（In-Sync Replicas）**。
+>
+> - **Consumer Group（消费组）**：
+>
+> - **组内竞争（负载均衡）**：同一个消费组里，**1 个分区同一时刻只能被 1 个消费者实例消费**。所以消费者实例数 > 分区数时，多出来的实例会闲置。
+> - **组间独立（广播）**：不同消费组各自消费同一份 Topic 数据互不影响（比如一组负责落库推送，另一组负责做审计/数仓）。
+>
+> - **Offset（偏移量）**：
+>
+> - 分区里每条消息都有一个从 `0` 开始严格递增的整数编号（Offset）。消费者靠提交 Offset 记下「我处理到第几条了」，重启后接着往后读。
+
 ### 1. 基础架构
 ```plain
 Producer → Topic(Partition0, Partition1, Partition2) → Consumer Group
@@ -194,7 +219,7 @@ Producer → Topic(Partition0, Partition1, Partition2) → Consumer Group
 ）+ ISR |
 | **消费端** | 处理完前提交 Offset | 改为处理完再提交（手动提交） |
 
-### 4. ISR 机制
+### 4. ISR 机制（这个和分布式架构中DDIA的复制是一个类似的概念）
 + **ISR（In-Sync Replicas）**：与 Leader 保持同步的副本列表
 + Leader 挂了，从 ISR 中选新 Leader
 + `min.insync.replicas` 控制最小同步副本数（配合 `acks=all` 使用）
