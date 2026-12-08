@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { siteConfig } from "@/config/site";
+import { AmbientStarMotes } from "./AmbientStarMotes";
 import { BackToTop } from "./BackToTop";
 import { Navbar } from "./Navbar";
 
@@ -15,6 +16,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tapCountRef = useRef(0);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLanding = pathname === "/";
+  const isReadingOrAdmin =
+    pathname.startsWith("/admin") ||
+    /^\/(posts|diary)\/[^/]+/.test(pathname) ||
+    /^\/garden\/[^/]+\/[^/]+/.test(pathname);
 
   useEffect(() => {
     return () => {
@@ -47,10 +52,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      {/* 全站统一星海极光呼吸背景 + 细腻星轨点阵（护眼低对比度） */}
+      {/* 全站统一星海极光呼吸背景 + 细腻星轨点阵（阅读正文页自动降噪护眼） */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-500 ${
+          isReadingOrAdmin ? "opacity-65" : "opacity-100"
+        }`}
       >
         <div
           className="animate-aurora absolute -left-[10%] -top-[12%] h-[520px] w-[520px] rounded-full opacity-65 blur-3xl dark:opacity-40"
@@ -76,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
         />
         <div
-          className="absolute inset-0 opacity-[0.32] dark:opacity-[0.13]"
+          className="absolute inset-0 opacity-[0.3] dark:opacity-[0.12]"
           style={{
             backgroundImage:
               "radial-gradient(rgba(56, 189, 248, 0.26) 1px, transparent 1px)",
@@ -85,17 +92,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       </div>
 
+      {/* 仅在主页与列表页展示极淡星尘粒子，文章详情页自动关闭以防分心 */}
+      {!isReadingOrAdmin && <AmbientStarMotes />}
+
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
-        {children}
+        <div key={pathname} className="animate-page-in">
+          {children}
+        </div>
       </main>
       <BackToTop />
       <footer className="border-t border-sky-200/45 bg-white/40 py-6 text-center text-xs text-stone-500 backdrop-blur-md dark:border-sky-400/10 dark:bg-slate-950/40 dark:text-stone-500">
         <span
           onClick={handleSecretTap}
-          className="cursor-default select-none transition-colors hover:text-stone-700 dark:hover:text-stone-300"
+          className="inline-flex cursor-default select-none items-center gap-2 transition-colors hover:text-stone-700 dark:hover:text-stone-300"
         >
-          © {new Date().getFullYear()} {siteConfig.author} · {siteConfig.title}
+          <span aria-hidden="true" className="text-sky-400/70">
+            ✦
+          </span>
+          <span>
+            © {new Date().getFullYear()} {siteConfig.author} · {siteConfig.title}
+          </span>
+          <span aria-hidden="true" className="text-amber-400/70">
+            ✦
+          </span>
         </span>
       </footer>
     </div>

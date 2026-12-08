@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -18,6 +18,7 @@ import { siteConfig } from "@/config/site";
 import type { ContentMeta } from "@/lib/content/types";
 import { Avatar } from "./Avatar";
 import { Greeting } from "./Greeting";
+import { SpotlightCard } from "./SpotlightCard";
 import { StarfieldBackground } from "./StarfieldBackground";
 import { WuwaIntroOverlay } from "./WuwaIntroOverlay";
 
@@ -116,25 +117,34 @@ function LiveClock() {
   );
 }
 
-/** 极细暖金声波分割线（克制的《鸣潮》频率意象） */
+/** 极细暖金声波分割线（带柔和共鸣光脉冲的《鸣潮》频率意象） */
 function SoundwaveDivider() {
+  const wavePath =
+    "M2 7 H12 L16 4 L20 10 L25 2.5 L29 11.5 L32 1.5 L35 11.5 L39 2.5 L44 10 L48 4 L52 7 H62";
+
   return (
     <div
       aria-hidden="true"
-      className="mt-4 flex items-center justify-center gap-2 opacity-60"
+      className="mt-4 flex items-center justify-center gap-2 opacity-75"
     >
-      <span className="h-[1px] w-14 bg-gradient-to-r from-transparent via-amber-200/50 to-amber-300/80 sm:w-20" />
+      <span className="h-[1px] w-14 bg-gradient-to-r from-transparent via-amber-200/45 to-amber-300/80 sm:w-20" />
       <svg
         viewBox="0 0 64 14"
-        className="h-3 w-14 text-amber-200/85"
+        className="h-3.5 w-14 overflow-visible text-amber-200/75"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="1.15"
         strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <path d="M2 7 H12 L16 4 L20 10 L25 2.5 L29 11.5 L32 1.5 L35 11.5 L39 2.5 L44 10 L48 4 L52 7 H62" />
+        <path d={wavePath} stroke="currentColor" strokeWidth="1" opacity="0.45" />
+        <path
+          d={wavePath}
+          stroke="#fde68a"
+          strokeWidth="1.45"
+          className="animate-soundwave-flow"
+          style={{ filter: "drop-shadow(0 0 4px rgba(252, 211, 77, 0.85))" }}
+        />
       </svg>
-      <span className="h-[1px] w-14 bg-gradient-to-l from-transparent via-amber-200/50 to-amber-300/80 sm:w-20" />
+      <span className="h-[1px] w-14 bg-gradient-to-l from-transparent via-amber-200/45 to-amber-300/80 sm:w-20" />
     </div>
   );
 }
@@ -155,9 +165,27 @@ export function LandingCover({
   const [replayCount, setReplayCount] = useState(0);
   const [resonatorIdx, setResonatorIdx] = useState(0);
   const [pausedCycle, setPausedCycle] = useState(false);
+  const portraitLayerRef = useRef<HTMLDivElement | null>(null);
 
   const resonators = siteConfig.resonators;
   const activeResonator = resonators[resonatorIdx % resonators.length];
+
+  // 宽屏微距视差：随鼠标轻移右侧溶图暗纹（±7px，零 React 重渲染）
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const onMove = (e: MouseEvent) => {
+      const el = portraitLayerRef.current;
+      if (!el || window.innerWidth < 1024) return;
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      el.style.transform = `translate3d(${(-nx * 14).toFixed(2)}px, ${(-ny * 10).toFixed(2)}px, 0)`;
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
 
   // 柔和自动轮换单侧溶图暗纹与伴读台词（悬停切换器时暂停）
   useEffect(() => {
@@ -229,23 +257,28 @@ export function LandingCover({
             stroke="rgba(186, 230, 253, 0.1)"
             strokeWidth="1"
           />
-          {/* 内圈虚线星轨弧 */}
+          {/* 内圈虚线星轨弧（极缓慢自转） */}
           <circle
             cx="-145"
             cy="400"
             r="292"
-            stroke="rgba(252, 211, 77, 0.13)"
+            stroke="rgba(252, 211, 77, 0.15)"
             strokeWidth="0.9"
             strokeDasharray="3 8"
+            className="animate-astrolabe-orbit"
           />
-          {/* 弧上四角微光星锚点 */}
+          {/* 弧上四角微光星锚点（错相呼吸） */}
           <path
             d="M215 400 L218 397 L221 400 L218 403 Z"
-            fill="rgba(252, 211, 77, 0.45)"
+            fill="rgba(252, 211, 77, 0.55)"
+            className="animate-star-twinkle"
+            style={{ transformOrigin: "218px 400px" }}
           />
           <path
             d="M126 248 L128.5 245.5 L131 248 L128.5 250.5 Z"
-            fill="rgba(125, 211, 252, 0.45)"
+            fill="rgba(125, 211, 252, 0.55)"
+            className="animate-star-twinkle"
+            style={{ transformOrigin: "128.5px 248px", animationDelay: "-1.8s" }}
           />
           {/* 左缘极细纵向声纹刻度 */}
           {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
@@ -348,40 +381,45 @@ export function LandingCover({
         )}
       </aside>
 
-      {/* 方式 B：单侧极淡边缘羽化溶图暗纹（若隐若现融入星空，不抢博客主体焦点） */}
+      {/* 方式 B：单侧极淡边缘羽化溶图暗纹（若隐若现融入星空 + 极轻视差呼吸） */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-y-0 right-0 -z-10 w-full overflow-hidden md:w-[56vw] lg:w-[50vw]"
       >
-        {/* 随角色微调的极淡氛围背光 */}
         <div
-          className="absolute inset-0 transition-all duration-1000"
-          style={{
-            background: `radial-gradient(circle at 68% 44%, ${activeResonator.glow} 0%, transparent 64%)`,
-          }}
-        />
-        {resonators.map((item, idx) => {
-          const active = idx === resonatorIdx % resonators.length;
-          return (
-            <img
-              key={item.id}
-              src={item.src}
-              alt=""
-              style={{
-                objectPosition: item.objectPosition,
-                WebkitMaskImage:
-                  "radial-gradient(ellipse 70% 60% at 64% 45%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.68) 52%, rgba(0,0,0,0) 80%)",
-                maskImage:
-                  "radial-gradient(ellipse 70% 60% at 64% 45%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.68) 52%, rgba(0,0,0,0) 80%)",
-              }}
-              className={`absolute inset-0 h-full w-full object-cover saturate-[0.88] transition-all duration-1000 ease-out ${
-                active
-                  ? "scale-100 opacity-[0.24] sm:opacity-[0.34]"
-                  : "scale-[1.03] opacity-0"
-              }`}
-            />
-          );
-        })}
+          ref={portraitLayerRef}
+          className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
+        >
+          {/* 随角色微调的极淡氛围背光 */}
+          <div
+            className="absolute inset-0 transition-all duration-1000"
+            style={{
+              background: `radial-gradient(circle at 68% 44%, ${activeResonator.glow} 0%, transparent 64%)`,
+            }}
+          />
+          {resonators.map((item, idx) => {
+            const active = idx === resonatorIdx % resonators.length;
+            return (
+              <img
+                key={item.id}
+                src={item.src}
+                alt=""
+                style={{
+                  objectPosition: item.objectPosition,
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 70% 60% at 64% 45%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.68) 52%, rgba(0,0,0,0) 80%)",
+                  maskImage:
+                    "radial-gradient(ellipse 70% 60% at 64% 45%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.68) 52%, rgba(0,0,0,0) 80%)",
+                }}
+                className={`absolute inset-0 h-full w-full object-cover saturate-[0.88] transition-all duration-1000 ease-out ${
+                  active
+                    ? "scale-100 opacity-[0.24] sm:opacity-[0.34]"
+                    : "scale-[1.03] opacity-0"
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
 
       {/* 顶部轻透氛围 HUD 栏 */}
@@ -546,10 +584,26 @@ export function LandingCover({
               );
             })}
           </div>
+
+          {/* 极细轮播节奏进度条（悬停自动暂停） */}
+          {resonators.length > 1 && (
+            <div
+              aria-hidden="true"
+              className="mt-1.5 h-[1.5px] w-24 overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                key={resonatorIdx}
+                style={{
+                  animationPlayState: pausedCycle ? "paused" : "running",
+                }}
+                className="animate-resonator-progress h-full w-full rounded-full bg-gradient-to-r from-sky-300/70 via-amber-200/90 to-amber-300/80"
+              />
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 底部：最新文章 & 最近日记毛玻璃浮卡 + 快捷导航 */}
+      {/* 底部：最新文章 & 最近日记星光追踪毛玻璃浮卡 + 快捷导航 */}
       <div
         className="animate-fade-up flex w-full max-w-3xl flex-col items-center gap-4"
         style={{ animationDelay: "320ms" }}
@@ -557,29 +611,34 @@ export function LandingCover({
         {(latestPost || latestDiary) && (
           <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
             {latestPost ? (
-              <Link
-                href={`/posts/${latestPost.slug}`}
-                className="group rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300/40 hover:bg-white/[0.1]"
+              <SpotlightCard
+                accent="night"
+                className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300/45 hover:bg-white/[0.1] hover:shadow-[0_12px_32px_rgba(56,189,248,0.16)]"
               >
-                <div className="flex items-center justify-between text-[11px] text-stone-400">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-sky-300">
-                    <BookOpen className="h-3.5 w-3.5" />
-                    最新文章
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    {latestPost.date}
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-200" />
-                  </span>
-                </div>
-                <p className="mt-2 truncate text-sm font-medium text-stone-100 group-hover:text-white">
-                  {latestPost.title}
-                </p>
-                {latestPost.summary && (
-                  <p className="mt-1 line-clamp-1 text-xs text-stone-400">
-                    {latestPost.summary}
+                <Link
+                  href={`/posts/${latestPost.slug}`}
+                  className="group relative z-10 block p-4 text-left"
+                >
+                  <div className="flex items-center justify-between text-[11px] text-stone-400">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-sky-300">
+                      <BookOpen className="h-3.5 w-3.5" />
+                      最新文章
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      {latestPost.date}
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-200" />
+                    </span>
+                  </div>
+                  <p className="mt-2 truncate text-sm font-medium text-stone-100 group-hover:text-white">
+                    {latestPost.title}
                   </p>
-                )}
-              </Link>
+                  {latestPost.summary && (
+                    <p className="mt-1 line-clamp-1 text-xs text-stone-400">
+                      {latestPost.summary}
+                    </p>
+                  )}
+                </Link>
+              </SpotlightCard>
             ) : (
               <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] p-4 text-left text-xs text-stone-500 backdrop-blur-sm">
                 暂无文章
@@ -587,34 +646,39 @@ export function LandingCover({
             )}
 
             {latestDiary ? (
-              <Link
-                href={`/diary/${latestDiary.slug}`}
-                className="group rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300/40 hover:bg-white/[0.1]"
+              <SpotlightCard
+                accent="amber"
+                className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300/45 hover:bg-white/[0.1] hover:shadow-[0_12px_32px_rgba(251,191,36,0.14)]"
               >
-                <div className="flex items-center justify-between text-[11px] text-stone-400">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-amber-300">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                    最近日记
-                    {latestDiary.mood && (
-                      <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] text-amber-200">
-                        {latestDiary.mood}
-                      </span>
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    {latestDiary.date}
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-200" />
-                  </span>
-                </div>
-                <p className="mt-2 truncate text-sm font-medium text-stone-100 group-hover:text-white">
-                  {latestDiary.title}
-                </p>
-                {latestDiary.summary && (
-                  <p className="mt-1 line-clamp-1 text-xs text-stone-400">
-                    {latestDiary.summary}
+                <Link
+                  href={`/diary/${latestDiary.slug}`}
+                  className="group relative z-10 block p-4 text-left"
+                >
+                  <div className="flex items-center justify-between text-[11px] text-stone-400">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-amber-300">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      最近日记
+                      {latestDiary.mood && (
+                        <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] text-amber-200">
+                          {latestDiary.mood}
+                        </span>
+                      )}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      {latestDiary.date}
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-200" />
+                    </span>
+                  </div>
+                  <p className="mt-2 truncate text-sm font-medium text-stone-100 group-hover:text-white">
+                    {latestDiary.title}
                   </p>
-                )}
-              </Link>
+                  {latestDiary.summary && (
+                    <p className="mt-1 line-clamp-1 text-xs text-stone-400">
+                      {latestDiary.summary}
+                    </p>
+                  )}
+                </Link>
+              </SpotlightCard>
             ) : (
               <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] p-4 text-left text-xs text-stone-500 backdrop-blur-sm">
                 暂无日记

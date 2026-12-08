@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookMarked, ExternalLink, FileText, Search } from "lucide-react";
 import type { GardenRepo } from "@/lib/garden";
+import { SpotlightCard } from "./SpotlightCard";
 
 interface FlatGardenEntry {
   repoSlug: string;
@@ -56,12 +57,13 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
               ? `/garden/${encodeURIComponent(repo.slug)}/${encodeURIComponent(firstEntry.slug)}`
               : "/garden";
             return (
-              <div
+              <SpotlightCard
                 key={repo.slug}
+                accent="sky"
                 className="card-shimmer animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-sky-200/60 bg-white/80 p-6 shadow-[0_8px_30px_rgba(14,165,233,0.06)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_12px_32px_rgba(56,189,248,0.14)] dark:border-sky-400/15 dark:bg-slate-900/60 dark:hover:border-sky-400/40"
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400/80 via-indigo-400/60 to-transparent" />
-                <div>
+                <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 font-medium text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
                       <BookMarked className="h-3.5 w-3.5" />
@@ -84,7 +86,7 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
                   )}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-200/70 pt-3.5 text-xs dark:border-stone-800">
+                <div className="relative z-10 mt-5 flex items-center justify-between border-t border-stone-200/70 pt-3.5 text-xs dark:border-stone-800">
                   <a
                     href={repo.yuqueUrl}
                     target="_blank"
@@ -97,10 +99,11 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
                     href={href}
                     className="inline-flex items-center gap-1 font-medium text-sky-700 transition-colors hover:text-sky-500 dark:text-sky-300"
                   >
-                    进入目录树 <ArrowRight className="h-3.5 w-3.5" />
+                    进入目录树{" "}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })}
         </section>
@@ -124,31 +127,36 @@ export function GardenIndexClient({ repos, entries }: GardenIndexClientProps) {
         ) : (
           <div className="grid gap-3.5 sm:grid-cols-2">
             {filteredEntries.map((item, idx) => (
-              <Link
+              <SpotlightCard
                 key={`${item.repoSlug}/${item.slug}`}
-                href={`/garden/${encodeURIComponent(item.repoSlug)}/${encodeURIComponent(item.slug)}`}
+                accent="sky"
                 style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }}
-                className="card-shimmer animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-sky-200/60 bg-white/75 p-4 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_10px_28px_rgba(56,189,248,0.12)] dark:border-sky-400/15 dark:bg-slate-900/55 dark:hover:border-sky-400/40"
+                className="card-shimmer animate-fade-up group relative overflow-hidden rounded-2xl border border-sky-200/60 bg-white/75 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-[0_10px_28px_rgba(56,189,248,0.12)] dark:border-sky-400/15 dark:bg-slate-900/55 dark:hover:border-sky-400/40"
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/70 via-indigo-400/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-stone-400">
-                    <span className="inline-flex items-center gap-1 truncate font-medium text-sky-600/90 dark:text-sky-300/90">
-                      <FileText className="h-3 w-3 shrink-0" />
-                      {item.repoName}
-                    </span>
-                    <time className="shrink-0 font-mono">{item.date}</time>
+                <Link
+                  href={`/garden/${encodeURIComponent(item.repoSlug)}/${encodeURIComponent(item.slug)}`}
+                  className="relative z-10 flex h-full flex-col justify-between p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-stone-400">
+                      <span className="inline-flex items-center gap-1 truncate font-medium text-sky-600/90 dark:text-sky-300/90">
+                        <FileText className="h-3 w-3 shrink-0" />
+                        {item.repoName}
+                      </span>
+                      <time className="shrink-0 font-mono">{item.date}</time>
+                    </div>
+                    <h3 className="mt-1.5 font-semibold text-stone-900 transition-colors group-hover:text-sky-700 dark:text-stone-100 dark:group-hover:text-sky-300">
+                      {item.title}
+                    </h3>
+                    {item.summary && (
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                        {item.summary}
+                      </p>
+                    )}
                   </div>
-                  <h3 className="mt-1.5 font-semibold text-stone-900 transition-colors group-hover:text-sky-700 dark:text-stone-100 dark:group-hover:text-sky-300">
-                    {item.title}
-                  </h3>
-                  {item.summary && (
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
-                      {item.summary}
-                    </p>
-                  )}
-                </div>
-              </Link>
+                </Link>
+              </SpotlightCard>
             ))}
           </div>
         )}

@@ -52,13 +52,20 @@ export default async function GardenPage() {
             语雀开放花园自动同步 · 最近同步 {syncedDate}
           </div>
         )}
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50 sm:text-4xl">
+        <h1 className="bg-gradient-to-r from-stone-900 via-slate-800 to-sky-700 bg-clip-text text-3xl font-bold tracking-tight text-transparent dark:from-stone-50 dark:via-sky-200 dark:to-indigo-200 sm:text-4xl">
           知识库
         </h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">
           从语雀开放花园单向同步的体系化学习笔记与成长沉淀，共 {catalog.repos.length} 个公开知识库、
           {entries.length} 篇文档
         </p>
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-2 pt-1 opacity-75"
+        >
+          <span className="h-[1.5px] w-16 rounded-full bg-gradient-to-r from-sky-400/80 via-indigo-400/50 to-transparent" />
+          <span className="h-1 w-1 rounded-full bg-indigo-400/80" />
+        </div>
       </header>
 
       {catalog.repos.length === 0 ? (

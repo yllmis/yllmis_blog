@@ -108,6 +108,71 @@
   }
 }
 
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes mote-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(18px, -220px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes soundwave-flow {
+  0% {
+    stroke-dashoffset: 110;
+  }
+  100% {
+    stroke-dashoffset: -110;
+  }
+}
+
+@keyframes resonator-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes astrolabe-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-avatar-breathe {
   animation: avatar-breathe 4.8s ease-in-out infinite;
 }
@@ -138,6 +203,58 @@
 
 .animate-float-slow {
   animation: float-slow 5s ease-in-out infinite;
+}
+
+.animate-page-in {
+  animation: page-fade-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 3.6s ease-in-out infinite;
+}
+
+.animate-mote-drift {
+  animation: mote-drift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-soundwave-flow {
+  stroke-dasharray: 26 84;
+  animation: soundwave-flow 4.2s linear infinite;
+}
+
+.animate-resonator-progress {
+  transform-origin: left center;
+  animation: resonator-progress 9.5s linear forwards;
+}
+
+.animate-astrolabe-orbit {
+  transform-box: view-box;
+  transform-origin: -145px 400px;
+  animation: astrolabe-orbit 140s linear infinite;
+}
+
+/* 指针星光追踪玻璃卡片 */
+.spotlight-card {
+  position: relative;
+}
+.spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-color, rgba(56, 189, 248, 0.14)),
+    transparent 70%
+  );
+}
+.spotlight-card:hover::before {
+  opacity: 1;
 }
 
 /* 卡片悬停流光掠影效果 */
@@ -232,10 +349,17 @@ html[data-wuwa-seen="1"] .wuwa-initial-gate {
   .animate-aurora,
   .animate-cursor-blink,
   .animate-fade-up,
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-page-in,
+  .animate-star-twinkle,
+  .animate-mote-drift,
+  .animate-soundwave-flow,
+  .animate-resonator-progress,
+  .animate-astrolabe-orbit {
     animation: none;
   }
-  .card-shimmer::after {
+  .card-shimmer::after,
+  .spotlight-card::before {
     display: none;
   }
 }

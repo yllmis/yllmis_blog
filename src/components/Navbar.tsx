@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 
 const navItems = [
@@ -16,6 +16,17 @@ const navItems = [
 export function Navbar() {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navGroupRef = useRef<HTMLDivElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+
+  const activeHref =
+    navItems.find((item) =>
+      item.href === "/home"
+        ? pathname === "/home"
+        : pathname.startsWith(item.href),
+    )?.href ?? null;
 
   useEffect(() => {
     const stored = localStorage.getItem("theme");
@@ -25,6 +36,32 @@ export function Navbar() {
     document.documentElement.classList.toggle("dark", isDark);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const syncPill = useCallback(() => {
+    if (!activeHref) {
+      setPill(null);
+      return;
+    }
+    const activeEl = linkRefs.current[activeHref];
+    if (!activeEl) {
+      setPill(null);
+      return;
+    }
+    setPill({ left: activeEl.offsetLeft, width: activeEl.offsetWidth });
+  }, [activeHref]);
+
+  useEffect(() => {
+    syncPill();
+    window.addEventListener("resize", syncPill, { passive: true });
+    return () => window.removeEventListener("resize", syncPill);
+  }, [syncPill]);
+
   const toggleTheme = () => {
     const next = !dark;
     setDark(next);
@@ -33,7 +70,13 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sky-200/50 bg-stone-50/70 backdrop-blur-2xl transition-colors dark:border-sky-400/10 dark:bg-[#060c1a]/75">
+    <header
+      className={`sticky top-0 z-30 border-b backdrop-blur-2xl transition-all duration-300 ${
+        scrolled
+          ? "border-sky-200/70 bg-stone-50/82 shadow-[0_8px_28px_rgba(14,165,233,0.06)] dark:border-sky-400/15 dark:bg-[#060c1a]/85 dark:shadow-[0_8px_28px_rgba(2,6,23,0.5)]"
+          : "border-sky-200/45 bg-stone-50/65 dark:border-sky-400/10 dark:bg-[#060c1a]/70"
+      }`}
+    >
       {/* 底部星海微光流线 */}
       <div
         aria-hidden="true"
@@ -55,20 +98,37 @@ export function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-0.5 rounded-full border border-stone-200/80 bg-white/75 p-1 shadow-[0_2px_12px_rgba(14,165,233,0.06)] backdrop-blur-md dark:border-sky-400/15 dark:bg-slate-900/70">
+          <div
+            ref={navGroupRef}
+            className="relative flex items-center gap-0.5 rounded-full border border-stone-200/80 bg-white/75 p-1 shadow-[0_2px_12px_rgba(14,165,233,0.06)] backdrop-blur-md dark:border-sky-400/15 dark:bg-slate-900/70"
+          >
+            {/* 丝滑滑动的星海胶囊高亮指示器 */}
+            {pill && (
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translateX(${pill.left}px)`,
+                  width: `${pill.width}px`,
+                }}
+                className="pointer-events-none absolute inset-y-1 left-0 z-0 rounded-full bg-gradient-to-r from-sky-600 to-indigo-600 shadow-[0_2px_10px_rgba(14,165,233,0.32)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:from-sky-400 dark:to-indigo-400 dark:shadow-[0_2px_12px_rgba(56,189,248,0.3)]"
+              />
+            )}
+
             {navItems.map((item) => {
-              const active =
-                item.href === "/home"
-                  ? pathname === "/home"
-                  : pathname.startsWith(item.href);
+              const active = activeHref === item.href;
               return (
                 <Link
                   key={item.href}
+                  ref={(el) => {
+                    linkRefs.current[item.href] = el;
+                  }}
                   href={item.href}
-                  className={`relative rounded-full px-3 py-1 text-xs font-medium transition-all duration-300 sm:px-3.5 sm:py-1.5 sm:text-sm ${
+                  className={`relative z-10 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200 sm:px-3.5 sm:py-1.5 sm:text-sm ${
                     active
-                      ? "bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-[0_2px_10px_rgba(14,165,233,0.32)] dark:from-sky-400 dark:to-indigo-400 dark:text-slate-950 dark:shadow-[0_2px_12px_rgba(56,189,248,0.3)]"
-                      : "text-stone-600 hover:bg-sky-50/80 hover:text-sky-800 dark:text-stone-400 dark:hover:bg-slate-800/75 dark:hover:text-sky-200"
+                      ? pill
+                        ? "text-white dark:text-slate-950"
+                        : "bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-[0_2px_10px_rgba(14,165,233,0.32)] dark:from-sky-400 dark:to-indigo-400 dark:text-slate-950"
+                      : "text-stone-600 hover:text-sky-800 dark:text-stone-400 dark:hover:text-sky-200"
                   }`}
                 >
                   {item.label}
