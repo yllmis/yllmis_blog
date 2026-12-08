@@ -46,7 +46,7 @@ docker run --name user-api -p 8888:8888 --net user --ip 168.10.0.50 --1ink etcd 
 
 ## 持久化存储
 ### Bind Mount 绑定挂载
-> **宿主机 var/data **↔ **容器 /data** 
+> **宿主机 var/data** ↔ **容器 /data** 
 >
 
 持久化存储

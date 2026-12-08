@@ -105,7 +105,7 @@ yuqueUrl: 'https://www.yuque.com/yllmis/uw8ppk/ho6mzk4d4qx3cn6w'
 >
 > Skill 比 command 更重一些：它可以带 ‎scripts/、‎references/、‎examples/。
 >
-> 推荐使用[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)** 命令创建skills  (anthropic官方skills)**
+> 推荐使用[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) **命令创建skills  (anthropic官方skills)**
 >
 > 适合用来封装这种东西：
 >
@@ -592,7 +592,7 @@ AI 不应该只有“代写代码”这一个角色。你应该让它轮流扮�
 
 单个实现步骤如果预计触碰超过 5 个文件，或跨 2 个以上独立子系统，必须拆成更细的子步骤。
 
-    4. **插入检查点	**
+    4. **插入检查点**
 
 每 2~3 个步骤后，明确写一个验证节点（「此处应能 `go build ./...` 通过」「此处接口应能跑通基本 CRUD」）。
 
@@ -600,4 +600,4 @@ AI 不应该只有“代写代码”这一个角色。你应该让它轮流扮�
 1. **简单优先，抵抗过度设计**
 2. **范围纪律，只碰该碰的**
 3. **关键路径先写测试，再实现**
-4. ****
+4.

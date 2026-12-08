@@ -45,6 +45,21 @@ describe("yuque-utils", () => {
     expect(cleaned).not.toContain("<p ");
   });
 
+  it("normalizes Yuque malformed bold spacing and adjacent seams without touching inline code", () => {
+    const raw = [
+      "**模糊Schema： **字段含义宽泛",
+      "- [ ] ** 数据量大时，不建议这么联表查询**",
+      "3. **第三步 批量获取详情（****⚠️**** 乱序预警）**：说明",
+      "+ **连 **`**127.0.0.1**`：容器内部",
+    ].join("\n");
+
+    const cleaned = cleanYuqueMarkdown(raw);
+    expect(cleaned).toContain("**模糊Schema：** 字段含义宽泛");
+    expect(cleaned).toContain("- [ ] **数据量大时，不建议这么联表查询**");
+    expect(cleaned).toContain("3. **第三步 批量获取详情（⚠️ 乱序预警）**：说明");
+    expect(cleaned).toContain("+ **连** `**127.0.0.1**`：容器内部");
+  });
+
   it("extracts unique nlark.com image URLs and builds deterministic local filenames", () => {
     const md = [
       "![a](https://cdn.nlark.com/yuque/0/2026/png/1/demo.png)",

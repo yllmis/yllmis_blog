@@ -132,6 +132,40 @@ function convertLakeDetailsBlocks(text) {
 }
 
 /**
+ * 修复语雀富文本导出时在 ** 加粗标记内部误夹带的空格及相邻碎片（****），
+ * 跳过行内代码 `...` 与水平分隔线。
+ */
+function normalizeYuqueBold(line) {
+  if (!line.includes("**") || /^\s*(\*\s*){3,}$/.test(line)) {
+    return line;
+  }
+
+  const parts = line.split(/(`[^`]*`)/g);
+  return parts
+    .map((part, idx) => {
+      if (idx % 2 === 1) return part; // 保护行内代码
+      // 合并相邻加粗碎片，如 **第三步（****⚠️**** 乱序预警）**
+      let out = part.replace(/(?<!\*)\*{4}(?!\*)/g, "");
+      // 将 ** 内侧紧贴星号的首尾空格移到加粗外侧，避免 CommonMark 无法闭合
+      out = out.replace(/\*\*([^*\n]+?)\*\*/g, (full, inner, offset, str) => {
+        const trimmed = inner.trim();
+        if (!trimmed || trimmed === inner) return full;
+        const hasLead = /^\s/.test(inner);
+        const hasTrail = /\s$/.test(inner);
+        const prevChar =
+          offset > 0 ? str[offset - 1] : (parts[idx - 1]?.slice(-1) ?? "");
+        const nextChar =
+          str[offset + full.length] ?? parts[idx + 1]?.[0] ?? "";
+        const lead = hasLead && prevChar && !/\s/.test(prevChar) ? " " : "";
+        const trail = hasTrail && nextChar && !/\s/.test(nextChar) ? " " : "";
+        return `${lead}**${trimmed}**${trail}`;
+      });
+      return out;
+    })
+    .join("");
+}
+
+/**
  * 清洗语雀 Lake 导出的 Markdown 中的 HTML 残留标签与异常缩进，
  * 保证在禁用 raw HTML 的渲染器下排版干净且不误伤代码块。
  */
@@ -195,6 +229,8 @@ export function cleanYuqueMarkdown(raw) {
       );
       // 清理行内多余制表符缩进（语雀偶发用大量 \t 对齐落款）
       line = line.replace(/\t{2,}/g, "  ");
+      // 修复语雀导出的异常加粗空格与相邻碎片（跳过行内代码）
+      line = normalizeYuqueBold(line);
 
       const isListLine = /^\s*(?:[-*+]|\d+\.)\s+/.test(line);
       // 非列表上下文中，去掉行首 >=4 空格或 Tab，避免 CommonMark 将右对齐落款（如 --2026.03.27记）误渲染成代码块

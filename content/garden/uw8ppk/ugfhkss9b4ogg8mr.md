@@ -410,15 +410,15 @@ gRPC 处理关闭通道的方式是语言相关的。一些语言也允许查询
 
 **此时状态**：`Int0` 开始执行。它手里拿到的 `handler` 是 `getChainUnaryHandler` 返回的一个待命函数。 
 
-**step2 **`Int0`执行的`handler`是`getChainUnaryHandler`闭包，此时`curr`为0，`len(interceptors)-1`为2，执行`interceptors[1](ctx, req, info, getChainUnaryHandler(..., 1, ...))`
+**step2**`Int0`执行的`handler`是`getChainUnaryHandler`闭包，此时`curr`为0，`len(interceptors)-1`为2，执行`interceptors[1](ctx, req, info, getChainUnaryHandler(..., 1, ...))`
 
 **此时状态**：执行流进入 `Int1`。
 
-**step3 **跟上述一致，递归执行`Int2`
+**step3** 跟上述一致，递归执行`Int2`
 
-**step4 **执行`Int2`时，此时 `curr = 2`，满足了 `if curr == len(interceptors)-1`。 这一次，`getChainUnaryHandler` 不再返回调用 `interceptors[3]` 的闭包，而是直接返回`**finalHandler**`
+**step4** 执行`Int2`时，此时 `curr = 2`，满足了 `if curr == len(interceptors)-1`。 这一次，`getChainUnaryHandler` 不再返回调用 `interceptors[3]` 的闭包，而是直接返回`**finalHandler**`
 
-**step5 **`Int2` 调用 `handler`，实际上就是直接运行了业务代码 `Final`
+**step5**`Int2` 调用 `handler`，实际上就是直接运行了业务代码 `Final`
 
 ```go
 func chainUnaryInterceptors(interceptors []UnaryServerInterceptor) UnaryServerInterceptor {

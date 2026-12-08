@@ -14,6 +14,8 @@ import {
 import { createPortal } from "react-dom";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkDirective from "remark-directive";
+import remarkCjkFriendly from "remark-cjk-friendly";
 import rehypeHighlight from "rehype-highlight";
 import {
   Check,
@@ -26,6 +28,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { remarkBreaks } from "@/lib/content/remark-breaks";
+import { remarkYuqueDirectives } from "@/lib/content/remark-yuque-directives";
 import { createHeadingIdFactory } from "@/lib/content/toc";
 
 interface MarkdownRendererProps {
@@ -149,6 +152,79 @@ function SmartBlockquote({ children }: { children?: ReactNode }) {
   return <blockquote>{children}</blockquote>;
 }
 
+const CALLOUT_STYLES: Record<string, { box: string; bar: string }> = {
+  info: {
+    box: "border-sky-200/80 bg-sky-50/60 dark:border-sky-400/25 dark:bg-sky-950/30",
+    bar: "bg-sky-400",
+  },
+  tips: {
+    box: "border-sky-200/80 bg-sky-50/60 dark:border-sky-400/25 dark:bg-sky-950/30",
+    bar: "bg-sky-400",
+  },
+  note: {
+    box: "border-sky-200/80 bg-sky-50/60 dark:border-sky-400/25 dark:bg-sky-950/30",
+    bar: "bg-sky-400",
+  },
+  color1: {
+    box: "border-sky-200/80 bg-sky-50/60 dark:border-sky-400/25 dark:bg-sky-950/30",
+    bar: "bg-sky-400",
+  },
+  success: {
+    box: "border-emerald-200/80 bg-emerald-50/55 dark:border-emerald-400/25 dark:bg-emerald-950/25",
+    bar: "bg-emerald-400",
+  },
+  color2: {
+    box: "border-emerald-200/80 bg-emerald-50/55 dark:border-emerald-400/25 dark:bg-emerald-950/25",
+    bar: "bg-emerald-400",
+  },
+  warning: {
+    box: "border-amber-200/80 bg-amber-50/60 dark:border-amber-400/25 dark:bg-amber-950/25",
+    bar: "bg-amber-400",
+  },
+  color3: {
+    box: "border-amber-200/80 bg-amber-50/60 dark:border-amber-400/25 dark:bg-amber-950/25",
+    bar: "bg-amber-400",
+  },
+  danger: {
+    box: "border-rose-200/80 bg-rose-50/60 dark:border-rose-400/25 dark:bg-rose-950/25",
+    bar: "bg-rose-400",
+  },
+  color4: {
+    box: "border-rose-200/80 bg-rose-50/60 dark:border-rose-400/25 dark:bg-rose-950/25",
+    bar: "bg-rose-400",
+  },
+  color5: {
+    box: "border-violet-200/80 bg-violet-50/55 dark:border-violet-400/25 dark:bg-violet-950/25",
+    bar: "bg-violet-400",
+  },
+};
+
+function YuqueCallout({
+  variant,
+  children,
+}: {
+  variant: string;
+  children?: ReactNode;
+}) {
+  const palette = CALLOUT_STYLES[variant] ?? {
+    box: "border-stone-200/85 bg-stone-50/75 dark:border-slate-700/80 dark:bg-slate-900/50",
+    bar: "bg-stone-400 dark:bg-slate-500",
+  };
+
+  return (
+    <aside
+      data-callout={variant}
+      className={`relative my-4 overflow-hidden rounded-2xl border py-3.5 pl-5 pr-4 backdrop-blur-sm [&>:first-child]:mt-0 [&>:last-child]:mb-0 ${palette.box}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${palette.bar}`}
+      />
+      {children}
+    </aside>
+  );
+}
+
 interface MarkdownBodyProps {
   content: string;
   onOpenLightbox: (src: string, alt: string) => void;
@@ -169,6 +245,13 @@ const MarkdownBody = memo(function MarkdownBody({
     return {
       pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
       blockquote: ({ children }) => <SmartBlockquote>{children}</SmartBlockquote>,
+      aside: ({ children, ...props }) => {
+        const callout = (props as Record<string, unknown>)["data-callout"];
+        if (typeof callout === "string" && callout) {
+          return <YuqueCallout variant={callout}>{children}</YuqueCallout>;
+        }
+        return <aside {...props}>{children}</aside>;
+      },
       img: ({ src, alt }) => {
         const safeSrc = typeof src === "string" ? src.trim() : "";
         const safeAlt = typeof alt === "string" ? alt : "";
@@ -236,7 +319,13 @@ const MarkdownBody = memo(function MarkdownBody({
 
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkBreaks]}
+      remarkPlugins={[
+        remarkGfm,
+        remarkDirective,
+        remarkYuqueDirectives,
+        remarkCjkFriendly,
+        remarkBreaks,
+      ]}
       rehypePlugins={[rehypeHighlight]}
       components={components}
     >

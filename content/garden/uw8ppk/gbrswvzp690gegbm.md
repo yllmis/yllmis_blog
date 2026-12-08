@@ -116,7 +116,7 @@ g = 222
 ## init 函数和 import 导包
 ![](/images/yuque/4e6afea092270ba6.png)
 
-![](D:/Learn/Computer/Go/note/jichu/image-20251015202101994.png)**Go 1.11（2018年）开始，Go 官方就推荐使用 **`Go Modules`**（模块)来管理项目**
+![](D:/Learn/Computer/Go/note/jichu/image-20251015202101994.png)**Go 1.11（2018年）开始，Go 官方就推荐使用**`Go Modules`**（模块)来管理项目**
 
 初始化`Go Modules`用`go mod init myproject`
 
