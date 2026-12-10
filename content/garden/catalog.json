@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-09T08:51:00.865Z",
+  "syncedAt": "2026-12-10T02:02:54.850Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-08",
+      "updatedAt": "2026-12-09",
       "docCount": 29,
       "toc": [
         {
@@ -349,16 +349,16 @@
         "fw2fs2iast5g04qs": {
           "slug": "fw2fs2iast5g04qs",
           "title": "即时通讯系统",
-          "date": "2026-07-27",
-          "updatedAtRaw": "2026-07-27T11:04:16.000Z",
-          "summary": "业务需求&amp;设计文档群聊 逻辑实现✅客户端接受消息后的Ack确认返回1. 项目需求im聊天服务，可分为三大核心业务用户业务用户登入、注册、详情、查找社交【好友、群】",
+          "date": "2026-12-09",
+          "updatedAtRaw": "2026-12-09T13:28:36.000Z",
+          "summary": "业务需求&amp;设计文档1. 项目需求im聊天服务，可分为三大核心业务用户业务用户登入、注册、详情、查找社交【好友、群】好友：好友添加、列表群：进群，退群，列表",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/fw2fs2iast5g04qs"
         },
         "ibo2skf4aw04sfsh": {
           "slug": "ibo2skf4aw04sfsh",
           "title": "中间件",
-          "date": "2026-12-08",
-          "updatedAtRaw": "2026-12-08T14:55:19.000Z",
+          "date": "2026-12-09",
+          "updatedAtRaw": "2026-12-09T13:17:43.000Z",
           "summary": "分布式键值存储系统etcd认证与鉴权JWThttps://zhuanlan.zhihu.com/p/1932939645169164990一种后台不做存储的前端身份验证的工具分为三部分 Header Claims Signature创建JWT用户登录后，服务器颁发一个 JWT，客",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/ibo2skf4aw04sfsh"
         },

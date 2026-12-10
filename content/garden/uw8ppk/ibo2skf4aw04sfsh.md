@@ -1,6 +1,6 @@
 ---
 title: 中间件
-date: '2026-12-08'
+date: '2026-12-09'
 summary: >-
   分布式键值存储系统etcd认证与鉴权JWThttps://zhuanlan.zhihu.com/p/1932939645169164990一种后台不做存储的前端身份验证的工具分为三部分
   Header Claims Signature创建JWT用户登录后，服务器颁发一个 JWT，客
@@ -268,6 +268,14 @@ A: Partition 多副本（replication factor ≥ 2），Leader 宕机时从 ISR �
 
 **Q: 什么是 Rebalance？**  
 A: 消费者组内成员变化（加入/退出）时，Partition 重新分配。期间该消费者组不可用。减少 Rebalance 的方法：提高 `session.timeout.ms`、使用静态成员分组。
+
+**Q：如何防止消息丢失**
+
+A：
+
++ 生产者：做requireack确认，需要收到回执。等分区leader和所以ISR都成功写完才算成功
++ broker：副本数 >= 3，单个broker挂了还有备份；要有至少两个副本同步成功才能返回ACK；禁止非ISR抢夺当leader
++ 消费者：关闭自动提交offset，需要等待业务处理完并落库后再进行手动提交offset
 
 # ELK日志系统
 ```dockerfile
