@@ -1,6 +1,6 @@
 ---
 title: Agent
-date: '2026-12-16'
+date: '2026-12-17'
 summary: >-
   了解Agent什么是 Agent?Workflow 是 LLM 和工具被预定义代码路径编排的系统Agent 是 LLM
   动态指挥自己的过程和工具使用、保持对”如何完成任务”的控制权的系统
