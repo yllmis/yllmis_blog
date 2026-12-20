@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-20T11:27:17.625Z",
+  "syncedAt": "2026-12-20T16:35:47.282Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,8 +8,8 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-17",
-      "docCount": 29,
+      "updatedAt": "2026-12-20",
+      "docCount": 30,
       "toc": [
         {
           "uuid": "mBHLUKRmhBa4_Fgr",
@@ -158,6 +158,13 @@
               "slug": "fw2fs2iast5g04qs",
               "children": [
                 {
+                  "uuid": "Q1c7hH8_pMxlilsl",
+                  "type": "doc",
+                  "title": "改进中台文档",
+                  "slug": "szgnffxyv04q34ar",
+                  "children": []
+                },
+                {
                   "uuid": "dKdbnxuoTbFa45tw",
                   "type": "doc",
                   "title": "项目梳理",
@@ -234,6 +241,14 @@
         }
       ],
       "docs": {
+        "szgnffxyv04q34ar": {
+          "slug": "szgnffxyv04q34ar",
+          "title": "改进中台文档",
+          "date": "2026-12-20",
+          "updatedAtRaw": "2026-12-20T13:20:19.000Z",
+          "summary": "R1：旧系统隐患治理（消息可靠性底座）阶段目标：在升级为分布式长连接推送中台之前，先彻底补齐旧版 IM 的消息可靠性短板，围绕 不丢、不重、有序、不漏 四条底线收口核心链路，为后续高并发中台化打好地基。隐患与改造总览编号隐患类别",
+          "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/szgnffxyv04q34ar"
+        },
         "cg6pv1e6boss7k9o": {
           "slug": "cg6pv1e6boss7k9o",
           "title": "后端知识",
@@ -349,8 +364,8 @@
         "fw2fs2iast5g04qs": {
           "slug": "fw2fs2iast5g04qs",
           "title": "即时通讯系统",
-          "date": "2026-12-15",
-          "updatedAtRaw": "2026-12-15T11:09:14.000Z",
+          "date": "2026-12-20",
+          "updatedAtRaw": "2026-12-20T12:28:31.000Z",
           "summary": "业务需求&amp;设计文档1. 项目需求im聊天服务，可分为三大核心业务用户业务用户登入、注册、详情、查找社交【好友、群】好友：好友添加、列表群：进群，退群，列表",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/fw2fs2iast5g04qs"
         },
