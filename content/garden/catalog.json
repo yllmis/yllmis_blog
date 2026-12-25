@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-24T22:23:43.447Z",
+  "syncedAt": "2026-12-25T04:00:50.249Z",
   "login": "yllmis",
   "repos": [
     {
@@ -8,7 +8,7 @@
       "description": "",
       "namespace": "yllmis/uw8ppk",
       "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk",
-      "updatedAt": "2026-12-20",
+      "updatedAt": "2026-12-25",
       "docCount": 30,
       "toc": [
         {
@@ -244,8 +244,8 @@
         "szgnffxyv04q34ar": {
           "slug": "szgnffxyv04q34ar",
           "title": "改进中台文档",
-          "date": "2026-12-20",
-          "updatedAtRaw": "2026-12-20T13:20:19.000Z",
+          "date": "2026-12-25",
+          "updatedAtRaw": "2026-12-25T03:59:29.000Z",
           "summary": "R1：旧系统隐患治理（消息可靠性底座）阶段目标：在升级为分布式长连接推送中台之前，先彻底补齐旧版 IM 的消息可靠性短板，围绕 不丢、不重、有序、不漏 四条底线收口核心链路，为后续高并发中台化打好地基。隐患与改造总览编号隐患类别",
           "yuqueUrl": "https://www.yuque.com/yllmis/uw8ppk/szgnffxyv04q34ar"
         },
